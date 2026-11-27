@@ -12,15 +12,15 @@
 
     <!-- Lista desplegable para que el usuario elija el tipo de documento -->
     <div style="margin-bottom: 15px;">
-        <label asp-for="TipoIdentificacion" style="font-weight: bold;"></label><br />
-        <select asp-for="TipoIdentificacion" style="padding: 5px; width: 100%; max-width: 300px;">
+        <label asp-for="TipoIdentificacionId" style="font-weight: bold;"></label><br />
+        <select asp-for="TipoIdentificacionId" style="padding: 5px; width: 100%; max-width: 300px;">
             <option value="">-- Seleccione un tipo --</option>
             <option value="Cédula nacional">Cédula nacional</option>
             <option value="DIMEX">DIMEX</option>
             <option value="Pasaporte">Pasaporte</option>
         </select>
         <!-- Muestra un mensaje en rojo si no se selecciona nada -->
-        <span asp-validation-for="TipoIdentificacion" style="color: red;"></span>
+        <span asp-validation-for="TipoIdentificacionId" style="color: red;"></span>
     </div>
 
     <!-- Cajas de texto enlazadas directamente a los atributos del modelo -->

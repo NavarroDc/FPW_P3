@@ -16,15 +16,15 @@
 
     <!-- Lista desplegable para el tipo de cédula o pasaporte -->
     <div style="margin-bottom: 15px;">
-        <label asp-for="TipoIdentificacion" style="font-weight: bold;"></label><br />
-        <select asp-for="TipoIdentificacion" style="padding: 5px; width: 100%; max-width: 300px;">
+        <label asp-for="TipoIdentificacionId" style="font-weight: bold;"></label><br />
+        <select asp-for="TipoIdentificacionId" style="padding: 5px; width: 100%; max-width: 300px;">
             <option value="">-- Seleccione un tipo --</option>
             <option value="Cédula nacional">Cédula nacional</option>
             <option value="DIMEX">DIMEX</option>
             <option value="Pasaporte">Pasaporte</option>
         </select>
         <!-- Espacio para mostrar el error en rojo si lo dejan vacío -->
-        <span asp-validation-for="TipoIdentificacion" style="color: red;"></span>
+        <span asp-validation-for="TipoIdentificacionId" style="color: red;"></span>
     </div>
 
     <!-- Cajas de texto precargadas con los datos actuales del cliente -->

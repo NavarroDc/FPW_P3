@@ -16,7 +16,7 @@ namespace Carniceria.API.Datos
             new Cliente
             {
                 Id = Guid.NewGuid(),
-                TipoIdentificacion = "Cédula nacional",
+                TipoIdentificacionId = 1,
                 Identificacion = "10101010",
                 Nombre = "María",
                 PrimerApellido = "Martínez",
@@ -30,7 +30,7 @@ namespace Carniceria.API.Datos
             new Empleado
             {
                 Id = Guid.NewGuid(),
-                TipoIdentificacion = "Cédula nacional",
+                TipoIdentificacionId = 1,
                 Identificacion = "10101010",
                 Nombre = "Alejandro",
                 PrimerApellido = "Vega",
