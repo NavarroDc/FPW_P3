@@ -67,7 +67,7 @@ namespace Carniceria.API.Controllers
                 // Datos automáticos de la línea para evitar manipulación manual
                 detalle.IdentificadorDetalle = Guid.NewGuid();
                 detalle.PrecioUnitario = productoDb.PrecioPorUnidadMedida;
-                detalle.UnidadMedida = productoDb.UnidadMedidaId;
+                detalle.UnidadMedidaId = productoDb.UnidadMedidaId;
             }
 
             // Genera datos automáticos 

@@ -82,7 +82,7 @@ namespace Carniceria.API.Datos
                 FechaHoraEmision = DateTime.Now,
                 ClienteId = _idClientePorDefecto,
                 EmpleadoId = _idEmpleadoPorDefecto,
-                MetodoPagoId = "Efectivo",
+                MetodoPagoId = 1,
                 PorcentajeDescuento = 0,
                 EstadoId = "Pendiente",
                 Detalles = new List<DetalleFactura>
@@ -91,7 +91,7 @@ namespace Carniceria.API.Datos
                     {
                         IdentificadorDetalle = Guid.NewGuid(),
                         ProductoId = _idProductoPorDefecto,
-                        UnidadMedida = "Unidad",
+                        UnidadMedidaId = 3,
                         Cantidad = 2,
                         PrecioUnitario = 15000
                     },
@@ -99,7 +99,7 @@ namespace Carniceria.API.Datos
                     {
                         IdentificadorDetalle = Guid.NewGuid(),
                         ProductoId = _idProductoPorDefecto,
-                        UnidadMedida = "Unidad",
+                        UnidadMedidaId = 3,
                         Cantidad = 1,
                         PrecioUnitario = 15000
                     }
