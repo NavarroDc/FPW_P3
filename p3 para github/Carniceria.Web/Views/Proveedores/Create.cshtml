@@ -10,14 +10,14 @@
 <form asp-action="Create" method="post">
 
     <p>
-        <label asp-for="TipoIdentificacion"></label><br />
-        <select asp-for="TipoIdentificacion">
+        <label asp-for="TipoIdentificacionId"></label><br />
+        <select asp-for="TipoIdentificacionId">
             <option value="">-- Seleccione una opción --</option>
             <option value="Cédula nacional">Cédula nacional</option>
             <option value="Cédula jurídica">Cédula jurídica</option>
             <option value="DIMEX">DIMEX</option>
         </select>
-        <span asp-validation-for="TipoIdentificacion" style="color: red; margin-left: 10px;"></span>
+        <span asp-validation-for="TipoIdentificacionId" style="color: red; margin-left: 10px;"></span>
     </p>
 
     <p>
@@ -33,9 +33,9 @@
     </p>
 
     <p>
-        <label asp-for="PersonaContacto"></label><br />
-        <input asp-for="PersonaContacto" />
-        <span asp-validation-for="PersonaContacto" style="color: red; margin-left: 10px;"></span>
+        <label asp-for="NombreContacto"></label><br />
+        <input asp-for="NombreContacto" />
+        <span asp-validation-for="NombreContacto" style="color: red; margin-left: 10px;"></span>
     </p>
 
     <p>
@@ -51,8 +51,8 @@
     </p>
 
     <p>
-        <label asp-for="TipoSuministro"></label><br />
-        <select asp-for="TipoSuministro">
+        <label asp-for="TipoSuministroId"></label><br />
+        <select asp-for="TipoSuministroId">
             <option value="">-- Seleccione una opción --</option>
             <option value="Carne de Res">Carne de Res</option>
             <option value="Carne de Cerdo">Carne de Cerdo</option>
@@ -63,12 +63,12 @@
             <option value="Condimentos">Condimentos</option>
             <option value="Otros">Otros</option>
         </select>
-        <span asp-validation-for="TipoSuministro" style="color: red; margin-left: 10px;"></span>
+        <span asp-validation-for="TipoSuministroId" style="color: red; margin-left: 10px;"></span>
     </p>
 
     <p>
-        <label asp-for="FrecuenciaEntrega"></label><br />
-        <select asp-for="FrecuenciaEntrega">
+        <label asp-for="FrecuenciaEntregaId"></label><br />
+        <select asp-for="FrecuenciaEntregaId">
             <option value="">-- Seleccione una opción --</option>
             <option value="Diaria">Diaria</option>
             <option value="Dos veces por semana">Dos veces por semana</option>
@@ -76,7 +76,7 @@
             <option value="Quincenal">Quincenal</option>
             <option value="Contra pedido">Contra pedido</option>
         </select>
-        <span asp-validation-for="FrecuenciaEntrega" style="color: red; margin-left: 10px;"></span>
+        <span asp-validation-for="FrecuenciaEntregaId" style="color: red; margin-left: 10px;"></span>
     </p>
 
     <p style="margin-top: 20px;">
