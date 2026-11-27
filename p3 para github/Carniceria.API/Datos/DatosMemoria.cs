@@ -38,9 +38,9 @@ namespace Carniceria.API.Datos
                 FechaNacimiento = new DateTime(2003, 8, 13),
                 SalarioMensual = 10000,
                 FechaIngreso = new DateTime(2020, 8, 13),
-                AreaTrabajo = "Administración",
-                Puesto = "Asistente administrativo",
-                Turno = "Tarde"
+                AreaTrabajoId = 1,
+                PuestoId = 2,
+                TurnoId = 2
             }
         };
         public static List<Producto> Productos { get; set; } = new List<Producto>

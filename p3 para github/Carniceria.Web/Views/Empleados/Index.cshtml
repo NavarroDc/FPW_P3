@@ -62,9 +62,9 @@
                     <td>@item.FechaNacimiento.ToShortDateString()</td>
                     <td>@Html.DisplayFor(modelItem => item.SalarioMensual)</td>
                     <td>@item.FechaIngreso.ToShortDateString()</td>
-                    <td>@Html.DisplayFor(modelItem => item.AreaTrabajo)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Puesto)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Turno)</td>
+                    <td>@Html.DisplayFor(modelItem => item.AreaTrabajoId)</td>
+                    <td>@Html.DisplayFor(modelItem => item.PuestoId)</td>
+                    <td>@Html.DisplayFor(modelItem => item.TurnoId)</td>
                     <td>
                         <a asp-action="Actualizar" asp-route-id="@item.Id">Editar</a> |
                         <a asp-action="Eliminar" asp-route-id="@item.Id">Eliminar</a>

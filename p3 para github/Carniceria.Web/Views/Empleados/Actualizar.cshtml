@@ -67,15 +67,15 @@
     <!-- Controles de selección de turno -->
     <p>
         <label>Turno:</label><br />
-        <input type="radio" asp-for="Turno" value="Mañana" id="turnoManana" /> <label for="turnoManana">Mañana</label><br />
-        <input type="radio" asp-for="Turno" value="Tarde" id="turnoTarde" /> <label for="turnoTarde">Tarde</label><br />
-        <input type="radio" asp-for="Turno" value="Mixto" id="turnoMixto" /> <label for="turnoMixto">Mixto</label><br />
-        <span asp-validation-for="Turno" style="color: red;"></span>
+        <input type="radio" asp-for="TurnoId" value="Mañana" id="turnoManana" /> <label for="turnoManana">Mañana</label><br />
+        <input type="radio" asp-for="TurnoId" value="Tarde" id="turnoTarde" /> <label for="turnoTarde">Tarde</label><br />
+        <input type="radio" asp-for="TurnoId" value="Mixto" id="turnoMixto" /> <label for="turnoMixto">Mixto</label><br />
+        <span asp-validation-for="TurnoId" style="color: red;"></span>
     </p>
 
     <p>
-        <label asp-for="AreaTrabajo"></label><br />
-        <select asp-for="AreaTrabajo" id="areaTrabajo">
+        <label asp-for="AreaTrabajoId"></label><br />
+        <select asp-for="AreaTrabajoId" id="areaTrabajo">
             <option value="">-- Seleccione un área --</option>
             <option value="Administración">Administración</option>
             <option value="Ventas y Caja">Ventas y Caja</option>
@@ -84,16 +84,16 @@
             <option value="Distribución">Distribución</option>
             <option value="Limpieza">Limpieza</option>
         </select>
-        <span asp-validation-for="AreaTrabajo" style="color: red;"></span>
+        <span asp-validation-for="AreaTrabajoId" style="color: red;"></span>
     </p>
 
     <!-- La lista carga el valor actual por defecto -->
     <p>
-        <label asp-for="Puesto"></label><br />
-        <select asp-for="Puesto" id="puesto">
-            <option value="@Model.Puesto">@Model.Puesto</option>
+        <label asp-for="PuestoId"></label><br />
+        <select asp-for="PuestoId" id="puesto">
+            <option value="@Model.PuestoId">@Model.PuestoId</option>
         </select>
-        <span asp-validation-for="Puesto" style="color: red;"></span>
+        <span asp-validation-for="PuestoId" style="color: red;"></span>
     </p>
 
     <p>
