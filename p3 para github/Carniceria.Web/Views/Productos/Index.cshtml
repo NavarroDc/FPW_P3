@@ -52,24 +52,24 @@
                 }
 
                 <tr style="@colorFila">
-                    <td>@Html.DisplayFor(modelItem => item.CodigoProducto)</td>
-                    <td>@Html.DisplayFor(modelItem => item.NombreProducto)</td>
-                    <td>@Html.DisplayFor(modelItem => item.Categoria)</td>
-                    <td>@Html.DisplayFor(modelItem => item.UnidadMedida)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Codigo)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Nombre)</td>
+                    <td>@Html.DisplayFor(modelItem => item.CategoriaId)</td>
+                    <td>@Html.DisplayFor(modelItem => item.UnidadMedidaId)</td>
 
                     <!-- Formato de moneda para el precio -->
-                    <td>@item.PrecioUnidadMedida.ToString("C")</td>
+                    <td>@item.PrecioPorUnidadMedida.ToString("C")</td>
 
                     <!-- Concatenación de la cantidad con su unidad de medida respectiva -->
                     <td>
-                        @item.ExistenciaActual @item.UnidadMedida
+                        @item.ExistenciaActual @item.UnidadMedidaId
                         @if (item.ExistenciaActual <= item.ExistenciaMinima)
                         {
                             <span style="color: red; font-weight: bold; margin-left: 5px;">[¡ALERTA STOCK BAJO!]</span>
                         }
                     </td>
 
-                    <td>@item.ExistenciaMinima @item.UnidadMedida</td>
+                    <td>@item.ExistenciaMinima @item.UnidadMedidaId</td>
                     <td>
                         <a asp-action="Actualizar" asp-route-id="@item.Id">Editar</a> |
                         <a asp-action="Eliminar" asp-route-id="@item.Id">Eliminar</a>

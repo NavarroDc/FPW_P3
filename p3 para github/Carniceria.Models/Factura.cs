@@ -22,14 +22,14 @@ namespace Carniceria.Models
         public Guid EmpleadoId { get; set; }
 
         [Required(ErrorMessage = "Debe seleccionar el método de pago...")]
-        public string MetodoPago { get; set; }
+        public string MetodoPagoId { get; set; }
 
         [Required(ErrorMessage = "Debe escribir el porcentaje de descuento...")]
         [Range(0, 25, ErrorMessage = "El porcentaje debe ser un valor entre 0 y 25")]
         public decimal PorcentajeDescuento { get; set; }
 
         [Required(ErrorMessage = "Debe seleccionar el estado de la factura...")]
-        public string Estado { get; set; } = "Pendiente"; // Valor por defecto
+        public string EstadoId { get; set; } = "Pendiente"; // Valor por defecto
 
         public List<DetalleFactura> Detalles { get; set; } = new List<DetalleFactura>();
 
@@ -40,8 +40,8 @@ namespace Carniceria.Models
 
         public decimal BaseGravable => Subtotal - MontoDescuento;
 
-        public decimal IVA => BaseGravable * 0.13m; // IVA del 13%
+        public decimal Iva => BaseGravable * 0.13m; // IVA del 13%
 
-        public decimal Total => BaseGravable + IVA;
+        public decimal Total => BaseGravable + Iva;
     }
 }

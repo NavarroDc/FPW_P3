@@ -61,13 +61,13 @@ namespace Carniceria.API.Controllers
                 // No permitir registrar cantidad superior a la existencia
                 if (detalle.Cantidad > productoDb.ExistenciaActual)
                 {
-                    return BadRequest($"La cantidad solicitada para '{productoDb.NombreProducto}' supera la existencia actual ({productoDb.ExistenciaActual} disponibles).");
+                    return BadRequest($"La cantidad solicitada para '{productoDb.Nombre}' supera la existencia actual ({productoDb.ExistenciaActual} disponibles).");
                 }
 
                 // Datos automáticos de la línea para evitar manipulación manual
                 detalle.IdentificadorDetalle = Guid.NewGuid();
-                detalle.PrecioUnitario = productoDb.PrecioUnidadMedida;
-                detalle.UnidadMedida = productoDb.UnidadMedida;
+                detalle.PrecioUnitario = productoDb.PrecioPorUnidadMedida;
+                detalle.UnidadMedida = productoDb.UnidadMedidaId;
             }
 
             // Genera datos automáticos 
@@ -75,7 +75,7 @@ namespace Carniceria.API.Controllers
             // Genera un consecutivo automático
             nuevaFactura.NumeroFactura = $"FAC-{(DatosMemoria.Facturas.Count + 1).ToString("D4")}";
             nuevaFactura.FechaHoraEmision = DateTime.Now;
-            nuevaFactura.Estado = "Pendiente";
+            nuevaFactura.EstadoId = "Pendiente";
 
             // Guardar en la memoria
             DatosMemoria.Facturas.Add(nuevaFactura);
@@ -95,7 +95,7 @@ namespace Carniceria.API.Controllers
             var facturaOriginal = DatosMemoria.Facturas[index];
 
             // Una factura anulada no se puede modificar
-            if (facturaOriginal.Estado == "Anulada")
+            if (facturaOriginal.EstadoId == "Anulada")
             {
                 return BadRequest("Una factura en estado Anulada no puede ser modificada");
             }
@@ -103,7 +103,7 @@ namespace Carniceria.API.Controllers
             // --- LÓGICA DE INVENTARIO SEGÚN ESTADOS ---
 
             // Caso A: Se paga la factura por primera vez
-            if (facturaOriginal.Estado == "Pendiente" && facturaActualizada.Estado == "Pagada")
+            if (facturaOriginal.EstadoId == "Pendiente" && facturaActualizada.EstadoId == "Pagada")
             {
                 foreach (var detalle in facturaActualizada.Detalles)
                 {
@@ -112,7 +112,7 @@ namespace Carniceria.API.Controllers
                 }
             }
             // Caso B: Se edita una factura que ya estaba pagada
-            else if (facturaOriginal.Estado == "Pagada" && facturaActualizada.Estado == "Pagada")
+            else if (facturaOriginal.EstadoId == "Pagada" && facturaActualizada.EstadoId == "Pagada")
             {
                 // 1. Se reintegran las cantidades originales al inventario
                 foreach (var detOriginal in facturaOriginal.Detalles)
@@ -129,7 +129,7 @@ namespace Carniceria.API.Controllers
                 }
             }
             // Caso C: Se anula una factura que ya estaba pagada
-            else if (facturaOriginal.Estado == "Pagada" && facturaActualizada.Estado == "Anulada")
+            else if (facturaOriginal.EstadoId == "Pagada" && facturaActualizada.EstadoId == "Anulada")
             {
                 foreach (var detalle in facturaOriginal.Detalles)
                 {
@@ -155,7 +155,7 @@ namespace Carniceria.API.Controllers
             if (factura == null) return NotFound();
 
             // Solo se pueden eliminar facturas en estado Pendiente
-            if (factura.Estado != "Pendiente")
+            if (factura.EstadoId != "Pendiente")
             {
                 return BadRequest("Únicamente las facturas en estado Pendiente pueden ser eliminadas físicamente. Las demás deben ser Anuladas");
             }
@@ -171,12 +171,12 @@ namespace Carniceria.API.Controllers
             var factura = DatosMemoria.Facturas.FirstOrDefault(f => f.Id == id);
             if (factura == null) return NotFound();
 
-            if (factura.Estado == "Anulada")
+            if (factura.EstadoId == "Anulada")
             {
                 return BadRequest("La factura ya se encuentra anulada.");
             }
 
-            if (factura.Estado == "Pagada")
+            if (factura.EstadoId == "Pagada")
             {
                 foreach (var detalle in factura.Detalles)
                 {
@@ -188,7 +188,7 @@ namespace Carniceria.API.Controllers
                 }
             }
 
-            factura.Estado = "Anulada";
+            factura.EstadoId = "Anulada";
             return NoContent();
         }
     }

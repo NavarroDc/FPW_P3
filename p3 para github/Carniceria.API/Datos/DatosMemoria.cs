@@ -48,12 +48,12 @@ namespace Carniceria.API.Datos
             new Producto
             {
                 Id = Guid.NewGuid(),
-                ProveedorId = _idProveedorPorDefecto,
-                CodigoProducto = "123abc",
-                NombreProducto = "Salchichón",
-                Categoria = "Embutidos",
-                UnidadMedida = "Unidad",
-                PrecioUnidadMedida = 15000,
+                ProveedorPrincipalId = _idProveedorPorDefecto,
+                Codigo = "123abc",
+                Nombre = "Salchichón",
+                CategoriaId = 4,
+                UnidadMedidaId = 3,
+                PrecioPorUnidadMedida = 15000,
                 ExistenciaActual = 30,
                 ExistenciaMinima = 10
             }
@@ -82,9 +82,9 @@ namespace Carniceria.API.Datos
                 FechaHoraEmision = DateTime.Now,
                 ClienteId = _idClientePorDefecto,
                 EmpleadoId = _idEmpleadoPorDefecto,
-                MetodoPago = "Efectivo",
+                MetodoPagoId = "Efectivo",
                 PorcentajeDescuento = 0,
-                Estado = "Pendiente",
+                EstadoId = "Pendiente",
                 Detalles = new List<DetalleFactura>
                 {
                     new DetalleFactura

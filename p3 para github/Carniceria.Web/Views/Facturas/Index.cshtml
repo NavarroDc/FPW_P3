@@ -46,10 +46,10 @@
                         }
                         @infoCliente
                     </td>
-                    <td>@item.Estado</td>
+                    <td>@item.EstadoId</td>
                     <td>@item.Subtotal.ToString("C")</td>
                     <td>@item.MontoDescuento.ToString("C")</td>
-                    <td>@item.IVA.ToString("C")</td>
+                    <td>@item.Iva.ToString("C")</td>
                     <td><strong>@item.Total.ToString("C")</strong></td>
                     <td>
                         <a asp-action="Actualizar" asp-route-id="@item.Id">Editar</a> |

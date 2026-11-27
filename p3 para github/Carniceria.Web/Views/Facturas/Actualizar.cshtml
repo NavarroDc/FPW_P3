@@ -46,7 +46,7 @@
 
         <p>
             <label>Método de Pago:</label><br />
-            <select asp-for="MetodoPago" class="form-control">
+            <select asp-for="MetodoPagoId" class="form-control">
                 <option value="Efectivo">Efectivo</option>
                 <option value="Tarjeta">Tarjeta</option>
                 <option value="SINPE Móvil">SINPE Móvil</option>
@@ -56,7 +56,7 @@
 
         <p>
             <label>Estado de la Factura:</label><br />
-            <select asp-for="Estado" class="form-control">
+            <select asp-for="EstadoId" class="form-control">
                 <option value="Pendiente">Pendiente</option>
                 <option value="Pagada">Pagada (Descuenta Stock)</option>
                 <option value="Anulada">Anulada (Devuelve Stock)</option>

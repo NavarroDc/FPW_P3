@@ -19,7 +19,7 @@ namespace Carniceria.API.Controllers
         public ActionResult<IEnumerable<Producto>> BuscarProducto(string termino)
         {
             var productosEncontrados = DatosMemoria.Productos
-                .Where(p => p.CodigoProducto == termino || p.NombreProducto.Contains(
+                .Where(p => p.Codigo == termino || p.Nombre.Contains(
                     termino, StringComparison.OrdinalIgnoreCase)).ToList();
 
             if (!productosEncontrados.Any())
@@ -41,13 +41,13 @@ namespace Carniceria.API.Controllers
         public ActionResult<Producto> RegistrarProducto(Producto productoNuevo)
         {
             //Validar que no se asocie a un proveedor que no exista
-            bool existeProveedor = DatosMemoria.Proveedores.Any(p => p.Id == productoNuevo.ProveedorId);
+            bool existeProveedor = DatosMemoria.Proveedores.Any(p => p.Id == productoNuevo.ProveedorPrincipalId);
             if (!existeProveedor)
             {
                 return BadRequest("El proveedor seleccionado no existe...");
             }
             //Validar que no se repita el código del producto
-            bool existeCodigo = DatosMemoria.Productos.Any(p => p.CodigoProducto == productoNuevo.CodigoProducto);
+            bool existeCodigo = DatosMemoria.Productos.Any(p => p.Codigo == productoNuevo.Codigo);
             if (existeCodigo)
             {
                 return BadRequest("Ya existe un producto registrado con ese código...");
@@ -64,13 +64,13 @@ namespace Carniceria.API.Controllers
             if (id != productoActualizado.Id) return BadRequest("Los IDs no coinciden");
 
             //Validar que el proveedor existe
-            bool existeProveedor = DatosMemoria.Proveedores.Any(p => p.Id == productoActualizado.ProveedorId);
+            bool existeProveedor = DatosMemoria.Proveedores.Any(p => p.Id == productoActualizado.ProveedorPrincipalId);
             if (!existeProveedor)
             {
                 return BadRequest("El proveedor seleccionado no existe...");
             }
             //Validar que el nuevo código no lo tenga otro producto
-            bool existeOtroCodigo = DatosMemoria.Productos.Any(p => p.CodigoProducto == productoActualizado.CodigoProducto && p.Id != id);
+            bool existeOtroCodigo = DatosMemoria.Productos.Any(p => p.Codigo == productoActualizado.Codigo && p.Id != id);
             if (existeOtroCodigo)
             {
                 return BadRequest("Ya existe otro producto con el código ingresado");

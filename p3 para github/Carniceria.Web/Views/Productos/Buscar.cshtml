@@ -34,21 +34,21 @@
         <h4 style="color: #28a745; margin-top: 0;">Producto Encontrado</h4>
         <hr />
         <dl>
-            <dt>@Html.DisplayNameFor(model => model.CodigoProducto)</dt>
-            <dd>@Html.DisplayFor(model => model.CodigoProducto)</dd>
+            <dt>@Html.DisplayNameFor(model => model.Codigo)</dt>
+            <dd>@Html.DisplayFor(model => model.Codigo)</dd>
 
-            <dt>@Html.DisplayNameFor(model => model.NombreProducto)</dt>
-            <dd>@Html.DisplayFor(model => model.NombreProducto)</dd>
+            <dt>@Html.DisplayNameFor(model => model.Nombre)</dt>
+            <dd>@Html.DisplayFor(model => model.Nombre)</dd>
 
-            <dt>@Html.DisplayNameFor(model => model.Categoria)</dt>
-            <dd>@Html.DisplayFor(model => model.Categoria)</dd>
+            <dt>@Html.DisplayNameFor(model => model.CategoriaId)</dt>
+            <dd>@Html.DisplayFor(model => model.CategoriaId)</dd>
 
             <dt>Precio</dt>
-            <dd>@Model.PrecioUnidadMedida.ToString("C")</dd>
+            <dd>@Model.PrecioPorUnidadMedida.ToString("C")</dd>
 
             <dt>Existencias Registradas</dt>
             <dd>
-                @Html.DisplayFor(model => model.ExistenciaActual) @Html.DisplayFor(model => model.UnidadMedida)
+                @Html.DisplayFor(model => model.ExistenciaActual) @Html.DisplayFor(model => model.UnidadMedidaId)
                 @if (Model.ExistenciaActual <= Model.ExistenciaMinima)
                 {
                     <span style="color: red; font-weight: bold; margin-left: 10px;">[ALERTA: STOCK BAJO]</span>
