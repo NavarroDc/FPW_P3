@@ -14,7 +14,20 @@ namespace Carniceria.AccesoDatos
             return await _context.Clientes.FirstOrDefaultAsync(C => C.Identificacion == identificacion);
         }
         //Verificar si ya existe un cliente con la identificación ingresada (post y put)
+        public async Task<bool> ExisteIdentificacionAsync(string identificacion, Guid? ignorarId = null)
+        {
+            if (ignorarId.HasValue)
+            {
+                return await _context.Clientes.AnyAsync(c => c.Identificacion == identificacion && c.Id != ignorarId.Value);
+            }
+            return await _context.Clientes.AnyAsync(c => c.Identificacion == identificacion);
+        }
 
+        //Verificar si el cliente tiene facturas antes de eliminar
+        public async Task<bool> TieneFacturasAsociadasAsync(Guid clienteId)
+        {
+            return await _context.Facturas.AnyAsync(f => f.ClienteId == clienteId);
+        }
         //Referencia interna del DbContext
         private readonly CarniceriaDbContext _context;
 
