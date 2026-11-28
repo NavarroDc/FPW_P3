@@ -12,77 +12,88 @@ namespace Carniceria.API.Controllers
     {
         private readonly ClienteRepositorioEf _clienteRepo;
 
-        [HttpGet]//1. Consulta todos los clientes
-        public ActionResult<IEnumerable<Cliente>> GetClientes()
+        //Constructor
+        public ClientesControllerAPI(ClienteRepositorioEf clienteRepo)
         {
-            return Ok(DatosMemoria.Clientes);//Código 200 = Éxito. Se adjunta lista a la memoria
+            _clienteRepo = clienteRepo;
+        }
+
+        [HttpGet]//1. Consulta todos los clientes
+        public async Task<ActionResult<IEnumerable<Cliente>>> GetClientes()
+        {
+            var clientes = await _clienteRepo.ObtenerTodosAsync();
+            return Ok(clientes);
         }
 
         [HttpGet("buscar/{identificacion}")]//2. Buscar por identificación - RUTA: GET api/Cliente/Buscar/Cédula
-        public ActionResult<Cliente> BuscarCliente(string identificacion)
+        public async Task<ActionResult<Cliente>> BuscarCliente(string identificacion)
         {
-            var cliente = DatosMemoria.Clientes.FirstOrDefault(c => c.Identificacion == identificacion);
+            var cliente = await _clienteRepo.ObtenerPorIdentificacionAsync(identificacion);
             if (cliente == null) return NotFound();
             return Ok(cliente);
         }
 
         [HttpGet("{id:guid}")]//3. Consultar por guid - RUTA: GET api/Clientes/identificador interno
-        public ActionResult<Cliente> GetClientePorId(Guid id)
+        public async Task<ActionResult<Cliente>> GetClientePorId(Guid id)
         {
-            var cliente = DatosMemoria.Clientes.FirstOrDefault(c => c.Id == id);
+            var cliente = await _clienteRepo.ObtenerPorIdAsync(id);
             if (cliente == null) return NotFound();
             return Ok(cliente);
         }
 
         [HttpPost]//4. Registrar cliente nuevo
-        public ActionResult<Cliente> RegistrarCliente(Cliente clienteNuevo)
+        public async Task<ActionResult<Cliente>> RegistrarCliente(Cliente clienteNuevo)
         {
-            bool existe = DatosMemoria.Clientes.Any(c => c.Identificacion == clienteNuevo.Identificacion);
+            bool existe = await _clienteRepo.ExisteIdentificacionAsync(clienteNuevo.Identificacion);
 
             if (existe)
             {
-                return BadRequest("Ya existe un cliene con esa identificación...");
+                return BadRequest("Ya existe un cliente con esa identificación...");
             }
 
-            clienteNuevo.Id = Guid.NewGuid();
-            DatosMemoria.Clientes.Add(clienteNuevo);
+            if (clienteNuevo.Id == Guid.Empty)
+            {
+                clienteNuevo.Id = Guid.NewGuid();
+            }
 
-            return CreatedAtAction(nameof(GetClientePorId), new { id = clienteNuevo.Id }, clienteNuevo);
+            await _clienteRepo.AgregarAsync(clienteNuevo);
+            return CreatedAtAction(nameof(GetClientePorId), new {id = clienteNuevo.Id}, clienteNuevo);
         }
 
         [HttpPut("{id:guid}")]//5. Actualizar cliente
-        public IActionResult ActualizarCliente(Guid id, Cliente clienteActualizado)
+        public async Task<IActionResult> ActualizarCliente(Guid id, Cliente clienteActualizado)
         {
-            if (id != clienteActualizado.Id) return BadRequest("Los IDs no coinciden...");
-            bool existeOtro = DatosMemoria.Clientes.Any(c => c.Identificacion == clienteActualizado.Identificacion && c.Id != clienteActualizado.Id);
+            if (id != clienteActualizado.Id)
+            {
+                return BadRequest("Los IDs no coinciden...");
+            }
 
-            if(existeOtro)
+            bool existeOtro = await _clienteRepo.ExisteIdentificacionAsync(clienteActualizado.Identificacion, id);
+            if (existeOtro)
             {
                 return BadRequest("Ya existe otro cliente con esa identificación...");
             }
-        
-            var index = DatosMemoria.Clientes.FindIndex(c => c.Id == id);
-            if (index == -1) return NotFound();
 
-            DatosMemoria.Clientes[index] = clienteActualizado;
+            var clienteExistente = await _clienteRepo.ExisteIdentificacionAsync(clienteActualizado.Identificacion, id);
+            if (clienteExistente == null) return NotFound();
+
+            await _clienteRepo.ActualizarAsync(clienteActualizado);
             return NoContent();
         }
 
         [HttpDelete("{id:guid}")] //6. Eliminar clientes
-        public IActionResult EliminarCliente(Guid id)
+        public async Task<IActionResult> EliminarCliente(Guid id)
         {
-            var cliente = DatosMemoria.Clientes.FirstOrDefault(c => c.Id == id);
-            if(cliente == null) return NotFound();
+            var cliente = await _clienteRepo.ObtenerPorIdAsync(id);
+            if (cliente == null) return NotFound();
 
-            //No eliminar si tiene facturas
-            if(DatosMemoria.Facturas.Any(f => f.ClienteId == cliente.Id))
+            //Validación facturas asociadas
+            if(await _clienteRepo.TieneFacturasAsociadasAsync(id))
             {
-                return BadRequest("No se puede elminar el cliente porque tiene facturas asociadas");
+                return BadRequest("No se puede eliminar el cliente porque tiene facturas asociadas");
             }
-
-            DatosMemoria.Clientes.Remove(cliente);
+            await _clienteRepo.EliminarAsync(id);
             return NoContent();
-
         }
     }
 }
