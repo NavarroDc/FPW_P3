@@ -1,4 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+using Carniceria.AccesoDatos;
+
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<CarniceriaDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Add services to the container.
 
