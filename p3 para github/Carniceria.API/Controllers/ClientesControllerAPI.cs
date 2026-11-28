@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using Carniceria.Models;
+﻿using Carniceria.AccesoDatos;
 using Carniceria.API.Datos;
+using Carniceria.Models;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 
 namespace Carniceria.API.Controllers
 {
@@ -9,6 +10,8 @@ namespace Carniceria.API.Controllers
     [ApiController]
     public class ClientesControllerAPI : ControllerBase
     {
+        private readonly ClienteRepositorioEf _clienteRepo;
+
         [HttpGet]//1. Consulta todos los clientes
         public ActionResult<IEnumerable<Cliente>> GetClientes()
         {

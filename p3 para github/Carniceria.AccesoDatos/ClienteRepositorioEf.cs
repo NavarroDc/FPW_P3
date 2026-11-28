@@ -8,6 +8,13 @@ namespace Carniceria.AccesoDatos
 {
     public class ClienteRepositorioEf
     {
+        //Buscar por número de identificación
+        public async Task<Cliente?> ObtenerPorIdentificacionAsync(string identificacion)
+        {
+            return await _context.Clientes.FirstOrDefaultAsync(C => C.Identificacion == identificacion);
+        }
+        //Verificar si ya existe un cliente con la identificación ingresada (post y put)
+
         //Referencia interna del DbContext
         private readonly CarniceriaDbContext _context;
 
