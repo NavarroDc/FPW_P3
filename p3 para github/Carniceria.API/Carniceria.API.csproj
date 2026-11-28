@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Carniceria.AccesoDatos\Carniceria.AccesoDatos.csproj" />
     <ProjectReference Include="..\Carniceria.Models\Carniceria.Models.csproj" />
   </ItemGroup>
 
