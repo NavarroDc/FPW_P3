@@ -23,12 +23,12 @@ namespace Carniceria.AccesoDatos
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<Cliente>().ToTable("Cliente");
-            modelBuilder.Entity<Empleado>().ToTable("Empleado");
-            modelBuilder.Entity<Proveedor>().ToTable("Proveedor");
-            modelBuilder.Entity<Producto>().ToTable("Producto");
-            modelBuilder.Entity<Factura>().ToTable("Factura");
-            modelBuilder.Entity<DetalleFactura>().ToTable("DetalleFactura");
+            modelBuilder.Entity<Cliente>().ToTable("Clientes");
+            modelBuilder.Entity<Empleado>().ToTable("Empleados");
+            modelBuilder.Entity<Proveedor>().ToTable("Proveedores");
+            modelBuilder.Entity<Producto>().ToTable("Productos");
+            modelBuilder.Entity<Factura>().ToTable("Facturas");
+            modelBuilder.Entity<DetalleFactura>().ToTable("DetalleFacturas");
         }
     }
 }
