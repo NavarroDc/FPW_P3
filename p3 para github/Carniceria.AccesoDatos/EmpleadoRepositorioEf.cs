@@ -19,19 +19,20 @@ namespace Carniceria.AccesoDatos
         //Obtener todos los empleados
         public async Task<List<Empleado>> ObtenerTodosAsync()
         {
-            return await _context.Empleados.ToListAsync();
+            return await _context.Empleados.AsNoTracking().ToListAsync();
+            
         }
 
         //Obtener empleado por ID (actualizar y eliminar)
         public async Task<Empleado?> ObtenerPorIdAsync(Guid id)
         {
-            return await _context.Empleados.FirstOrDefaultAsync(e => e.Id == id);
+            return await _context.Empleados.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id);
         }
 
         //Buscar empleado por número de identificación
         public async Task<Empleado?> ObtenerPorIdentificacionAsync(string identificacion)
         {
-            return await _context.Empleados.FirstOrDefaultAsync(e => e.Identificacion == identificacion);
+            return await _context.Empleados.AsNoTracking().FirstOrDefaultAsync(e => e.Identificacion == identificacion);
         }
 
         //Verificar si la identificación ya existe (validaciones post y put)
@@ -39,15 +40,15 @@ namespace Carniceria.AccesoDatos
         {
             if (ignorarId.HasValue)
             {
-                return await _context.Empleados.AnyAsync(e => e.Identificacion == identificacion && e.Id != ignorarId.Value);
+                return await _context.Empleados.AsNoTracking().AnyAsync(e => e.Identificacion == identificacion && e.Id != ignorarId.Value);
             }
-            return await _context.Empleados.AnyAsync(e => e.Identificacion == identificacion);
+            return await _context.Empleados.AsNoTracking().AnyAsync(e => e.Identificacion == identificacion);
         }
 
         //Verificar si hay facturas asociadas
         public async Task<bool> TieneFacturasAsociadasAsync(Guid empleadoId)
         {
-            return await _context.Facturas.AnyAsync(f => f.EmpleadoId == empleadoId);
+            return await _context.Facturas.AsNoTracking().AnyAsync(f => f.EmpleadoId == empleadoId);
         }
 
         //Crear nuevo empleado
