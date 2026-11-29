@@ -12,6 +12,7 @@ builder.Services.AddDbContext<CarniceriaDbContext>(options =>
 
 builder.Services.AddScoped<ClienteRepositorioEf>();
 builder.Services.AddScoped<EmpleadoRepositorioEf>();
+builder.Services.AddScoped<ProveedorRepositorioEf>();
 
 // Add services to the container.
 

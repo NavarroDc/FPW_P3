@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Carniceria.Models;
 using Carniceria.API.Datos;
+using Carniceria.AccesoDatos;
 
 namespace Carniceria.API.Controllers
 {
@@ -8,80 +9,89 @@ namespace Carniceria.API.Controllers
     [ApiController]
     public class ProveedoresControllerAPI : ControllerBase
     {
+        private readonly ProveedorRepositorioEf _repositorio;
+
+        public ProveedoresControllerAPI(ProveedorRepositorioEf repositorio)
+        {
+            _repositorio = repositorio;
+        }
+
         [HttpGet]//1. Consultar proveedores
-        public ActionResult<IEnumerable<Proveedor>> GetProveedores()
+        public async Task<ActionResult>GetProveedores()
         {
-            return Ok(DatosMemoria.Proveedores);
+            var proveedores = await _repositorio.ObtenerTodosAsync();
+            return Ok(proveedores);
         }
 
-        [HttpGet("buscar/{termino}")]//2. Buscar proveedores
-        public ActionResult<IEnumerable<Proveedor>> BuscarProveedor(string termino)
+        [HttpGet("buscar/{termino}")]//2. Buscar proveedores por ID
+        public async Task<IActionResult> GetProveedorPorId(Guid id)
         {
-           //Coincidencias por identificación o razón social
-            var proveedoresEncontrados = DatosMemoria.Proveedores
-                .Where(p => p.Identificacion == termino ||
-                            p.RazonSocial.Contains(termino, StringComparison.OrdinalIgnoreCase))
-                .ToList();
-
-            if (!proveedoresEncontrados.Any())
+            var proveedor = await _repositorio.ObtenerPorIdAsync(id);
+            if(proveedor == null)
             {
-                return NotFound();
+                return NotFound("Proveedor no encontrado...");
             }
-
-            return Ok(proveedoresEncontrados);
-        }
-
-        //Buscar proveedor por Guid
-        [HttpGet("{id:guid}")]
-        public ActionResult<Proveedor> GetProveedorPorId(Guid id)
-        {
-            var proveedor = DatosMemoria.Proveedores.FirstOrDefault(p => p.Id == id);
-            if (proveedor == null) return NotFound();
             return Ok(proveedor);
         }
 
-        
-        [HttpPost]//3. Registrar proveedores
-        public ActionResult<Proveedor> RegistrarProveedor(Proveedor proveedorNuevo)
+        //Buscar proveedor por identificación
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult> BuscarProveedor(string identificacion)
         {
-            bool existe = DatosMemoria.Proveedores.Any(p => p.Identificacion == proveedorNuevo.Identificacion);
-            if (existe)
+            var proveedor = await _repositorio.ObtenerPorIdentificacionAsync(identificacion);
+            if(proveedor == null)
             {
-                return BadRequest("Ya existe un proveedor con esa identificación.");
+                return NotFound("No existe un proveedor con esa identificación...");
             }
+            return Ok(proveedor);
+        }
 
-            proveedorNuevo.Id = Guid.NewGuid();
-            DatosMemoria.Proveedores.Add(proveedorNuevo);
-
+        [HttpPost]//3. Registrar proveedores
+        public async Task<ActionResult> RegistrarProveedor([FromBody] Proveedor proveedorNuevo)
+        {
+            if(await _repositorio.ExisteIdentificacionAsync(proveedorNuevo.Identificacion))
+            {
+                return BadRequest("Ya existe un proveedor con esa identificación...");
+            }
+            if(proveedorNuevo.Id == Guid.Empty)
+            {
+                proveedorNuevo.Id = Guid.NewGuid();
+            }
+            await _repositorio.AgregarAsync(proveedorNuevo);
             return CreatedAtAction(nameof(GetProveedorPorId), new { id = proveedorNuevo.Id }, proveedorNuevo);
         }
 
         [HttpPut("{id:guid}")]//4. Actualizar proveedores
-        public IActionResult ActualizarProveedor(Guid id, Proveedor proveedorActualizado)
+        public async Task<ActionResult> ActualizarProveedor(Guid id, [FromBody] Proveedor proveedorActualizado)
         {
-            if (id != proveedorActualizado.Id) return BadRequest("Los IDs no coinciden.");
-
-           //Identificación actualizada no puede pertenecer a otro proveedor
-            bool existeOtro = DatosMemoria.Proveedores.Any(p => p.Identificacion == proveedorActualizado.Identificacion && p.Id != proveedorActualizado.Id);
-            if (existeOtro)
+            if(id != proveedorActualizado.Id)
             {
-                return BadRequest("Ya existe otro proveedor con esa identificación.");
+                return BadRequest("Los IDs no coinciden...");
+            }
+            if(await _repositorio.ExisteIdentificacionAsync(proveedorActualizado.Identificacion, id))
+            {
+                return BadRequest("Ya existe otro proveedor con esa identificación...");
+            }
+            var existe = await _repositorio.ObtenerPorIdAsync(id);
+            if(existe == null)
+            {
+                return NotFound("El proveedor a actualizar no existe...");
             }
 
-            var index = DatosMemoria.Proveedores.FindIndex(p => p.Id == id);
-            if (index == -1) return NotFound();
-
-            DatosMemoria.Proveedores[index] = proveedorActualizado;
+            await _repositorio.ActualizarAsync(proveedorActualizado);
             return NoContent();
+
         }
 
         [HttpDelete("{id:guid}")]//5. Eliminar proveedores
-        public IActionResult EliminarProveedor(Guid id)
+        public async Task<IActionResult> EliminarProveedor(Guid id)
         {
-            var proveedor = DatosMemoria.Proveedores.FirstOrDefault(p => p.Id == id);
-            if (proveedor == null) return NotFound();
-
-            DatosMemoria.Proveedores.Remove(proveedor);
+            var proveedor = await _repositorio.ObtenerPorIdAsync(id);
+            if(proveedor == null)
+            {
+                return NotFound("El proveedor a eliminar no existe...");
+            }
+            await _repositorio.EliminarAsync(id);
             return NoContent();
         }
     }
