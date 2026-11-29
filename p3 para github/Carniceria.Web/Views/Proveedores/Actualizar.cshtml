@@ -15,12 +15,12 @@
     <p>
         <label asp-for="TipoIdentificacionId"></label><br />
         <select asp-for="TipoIdentificacionId">
-            <option value="">-- Seleccione una opción --</option>
-            <option value="Cédula nacional">Cédula nacional</option>
-            <option value="Cédula jurídica">Cédula jurídica</option>
-            <option value="DIMEX">DIMEX</option>
+            <option value="">-- Seleccione un tipo --</option>
+            <option value="1">Cédula nacional</option>
+            <option value="2">Cédula jurídica</option>
+            <option value="3">DIMEX</option>
         </select>
-        <span asp-validation-for="TipoIdentificacionId" style="color: red; margin-left: 10px;"></span>
+        <span asp-validation-for="TipoIdentificacionId" style="color: red;"></span>
     </p>
 
     <p>
@@ -56,30 +56,30 @@
     <p>
         <label asp-for="TipoSuministroId"></label><br />
         <select asp-for="TipoSuministroId">
-            <option value="">-- Seleccione una opción --</option>
-            <option value="Carne de Res">Carne de Res</option>
-            <option value="Carne de Cerdo">Carne de Cerdo</option>
-            <option value="Pollo">Pollo</option>
-            <option value="Embutidos">Embutidos</option>
-            <option value="Productos Procesados">Productos Procesados</option>
-            <option value="Empaques">Empaques</option>
-            <option value="Condimentos">Condimentos</option>
-            <option value="Otros">Otros</option>
+            <option value="">-- Seleccione el tipo de suministro --</option>
+            <option value="1">Carne de Res</option>
+            <option value="2">Carne de Cerdo</option>
+            <option value="3">Pollo</option>
+            <option value="4">Embutidos</option>
+            <option value="5">Productos Procesados</option>
+            <option value="6">Empaques</option>
+            <option value="7">Condimentos</option>
+            <option value="8">Otros</option>
         </select>
-        <span asp-validation-for="TipoSuministroId" style="color: red; margin-left: 10px;"></span>
+        <span asp-validation-for="TipoSuministroId" style="color: red;"></span>
     </p>
 
     <p>
-        <label asp-for="FrecuenciaEntregaId"></label><br />
+        label asp-for="FrecuenciaEntregaId"></label><br />
         <select asp-for="FrecuenciaEntregaId">
-            <option value="">-- Seleccione una opción --</option>
-            <option value="Diaria">Diaria</option>
-            <option value="Dos veces por semana">Dos veces por semana</option>
-            <option value="Semanal">Semanal</option>
-            <option value="Quincenal">Quincenal</option>
-            <option value="Contra pedido">Contra pedido</option>
+            <option value="">-- Seleccione la frecuencia --</option>
+            <option value="1">Diaria</option>
+            <option value="2">Dos veces por semana</option>
+            <option value="3">Semanal</option>
+            <option value="4">Quincenal</option>
+            <option value="5">Contra pedido</option>
         </select>
-        <span asp-validation-for="FrecuenciaEntregaId" style="color: red; margin-left: 10px;"></span>
+        <span asp-validation-for="FrecuenciaEntregaId" style="color: red;"></span>
     </p>
 
     <p style="margin-top: 20px;">

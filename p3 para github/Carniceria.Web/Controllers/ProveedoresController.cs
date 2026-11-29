@@ -156,11 +156,10 @@ namespace Carniceria.Web.Controllers
 
             try
             {
-                var respuesta = await proveedorHttp.GetAsync($"api/proveedores/buscar/{terminoBusqueda}");
+                var respuesta = await proveedorHttp.GetAsync($"api/proveedores/buscar/{terminoBusqueda.Trim()}");
                 if (respuesta.IsSuccessStatusCode)
                 {
-                    var proveedoresEncontrados = await respuesta.Content.ReadFromJsonAsync<List<Proveedor>>();
-                    var proveedor = proveedoresEncontrados?.FirstOrDefault();
+                    var proveedor = await respuesta.Content.ReadFromJsonAsync<Proveedor>();
                     return View(proveedor);
                 }
                 else if(respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)

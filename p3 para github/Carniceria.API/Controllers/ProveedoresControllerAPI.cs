@@ -23,7 +23,7 @@ namespace Carniceria.API.Controllers
             return Ok(proveedores);
         }
 
-        [HttpGet("buscar/{termino}")]//2. Buscar proveedores por ID
+        [HttpGet("{id:guid}")]//2. Buscar proveedores por ID
         public async Task<IActionResult> GetProveedorPorId(Guid id)
         {
             var proveedor = await _repositorio.ObtenerPorIdAsync(id);
@@ -35,10 +35,11 @@ namespace Carniceria.API.Controllers
         }
 
         //Buscar proveedor por identificación
-        [HttpGet("{id:guid}")]
-        public async Task<ActionResult> BuscarProveedor(string identificacion)
+        [HttpGet("buscar/{identificacion}")]
+        public async Task<IActionResult> BuscarProveedor(string identificacion)
         {
-            var proveedor = await _repositorio.ObtenerPorIdentificacionAsync(identificacion);
+            var termino = identificacion.Trim();
+            var proveedor = await _repositorio.ObtenerPorIdentificacionAsync(termino);
             if(proveedor == null)
             {
                 return NotFound("No existe un proveedor con esa identificación...");
