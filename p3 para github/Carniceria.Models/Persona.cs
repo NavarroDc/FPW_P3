@@ -7,6 +7,7 @@ namespace Carniceria.Models
         public Guid? Id { get; set; }
 
         [Required(ErrorMessage = "Debe seleccionar el tipo de identificación...")]
+        [Range(1, 3, ErrorMessage = "Seleccione un tipo de identificación válido.")]
         [Display(Name = "Tipo de identificación")]
         public byte TipoIdentificacionId { get; set; }
 

@@ -23,7 +23,7 @@ namespace Carniceria.Models
 
         [Required(ErrorMessage = "Debe seleccionar el puesto...")]
         [Display(Name = "Puesto")]
-        public byte PuestoId { get; set; }
+        public short PuestoId { get; set; }
 
         [Required(ErrorMessage = "Debe seleccionar el turno...")]
         [Display(Name = "Turno")]

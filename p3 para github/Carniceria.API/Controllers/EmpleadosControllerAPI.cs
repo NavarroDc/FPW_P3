@@ -1,6 +1,7 @@
 ﻿using Carniceria.API.Datos;
 using Microsoft.AspNetCore.Mvc;
 using Carniceria.Models;
+using Carniceria.AccesoDatos;
 
 namespace Carniceria.API.Controllers
 {
@@ -8,74 +9,95 @@ namespace Carniceria.API.Controllers
     [ApiController]
     public class EmpleadosControllerAPI : ControllerBase
     {
-        [HttpGet]//1. Consultar empleados (lista completa)
-        public ActionResult<IEnumerable<Empleado>> GetEmpleados()
+        private readonly EmpleadoRepositorioEf _repositorio;
+
+        public EmpleadosControllerAPI(EmpleadoRepositorioEf repositorio)
         {
-            return Ok(DatosMemoria.Empleados);
+            _repositorio = repositorio;
+        }
+
+        [HttpGet]//1. Consultar empleados (lista completa)
+        public async Task<IActionResult> GetEmpleados()
+        {
+            var empleados = await _repositorio.ObtenerTodosAsync();
+            return Ok(empleados);
         }
 
         [HttpGet("buscar/{identificacion}")]//2. Buscar empleado por identificación
-        public ActionResult<Empleado> BuscarEmpleadoString(string identificacion)
+        public async Task<ActionResult>BuscarEmpleadoString(string identificacion)
         {
-            var empleado = DatosMemoria.Empleados.FirstOrDefault(e => e.Identificacion == identificacion);
+            var empleado = await _repositorio.ObtenerPorIdentificacionAsync(identificacion);
             if (empleado == null) return NotFound();
             return Ok(empleado);
         }
 
         //2. Método para buscar empleado por Guid
         [HttpGet("{id:guid}")]
-        public ActionResult<Empleado> GetEmpleadoPorId(Guid id)
+        public async Task<ActionResult> GetEmpleadoPorId(Guid id)
         {
-            var empleado = DatosMemoria.Empleados.FirstOrDefault(e => e.Id == id);
+            var empleado = await _repositorio.ObtenerPorIdAsync(id);
             if (empleado == null) return NotFound();
             return Ok(empleado);
         }
 
         [HttpPost]//3. Registrar empleado
-        public ActionResult<Empleado> RegistrarEmpleado(Empleado empleadoNuevo)
+        public async Task<IActionResult> RegistrarEmpleado([FromBody]Empleado empleadoNuevo)
         {
-            bool existe = DatosMemoria.Empleados.Any(e => e.Identificacion == empleadoNuevo.Identificacion);
+           bool existe = await _repositorio.ExisteIdentificacionAsync(empleadoNuevo.Identificacion);
             if (existe)
             {
-                return BadRequest("Ya existe un empleado con esta identificación");
+                return BadRequest("Ya existe un empleado con esa identificación...");
+            } 
+            if(empleadoNuevo.Id == Guid.Empty)
+            {
+                empleadoNuevo.Id = Guid.NewGuid();
             }
-            empleadoNuevo.Id = Guid.NewGuid();
-            DatosMemoria.Empleados.Add(empleadoNuevo);
 
+            await _repositorio.AgregarAsync(empleadoNuevo);
             return CreatedAtAction(nameof(GetEmpleadoPorId), new { id = empleadoNuevo.Id }, empleadoNuevo);
         }
 
         [HttpPut("{id:guid}")]//4. Actualizar empleado
-        public IActionResult ActualizarEmpleado(Guid id, Empleado empleadoActualizado)
+        public async Task<IActionResult> ActualizarEmpleado(Guid id, [FromBody]Empleado empleadoActualizado)
         {
-            if (id != empleadoActualizado.Id) return BadRequest("Los IDs no coinciden");
-
-            bool existeOtro = DatosMemoria.Empleados.Any(e => e.Identificacion == empleadoActualizado.Identificacion && e.Id != empleadoActualizado.Id);
-            if (existeOtro)
+           if (id != empleadoActualizado.Id)
             {
-                return BadRequest("Ya existe otro empleado con la identificación ingresada");
+                return BadRequest("Los IDs no coinciden...");
             }
 
-            var index = DatosMemoria.Empleados.FindIndex(e => e.Id == id);
-            if (index == -1) return NotFound();
+            bool existeOtro = await _repositorio.ExisteIdentificacionAsync(empleadoActualizado.Identificacion, id);
+            if (existeOtro)
+            {
+                return BadRequest("Ya existe otro empleado con la identificación ingresada...");
+            }
 
-            DatosMemoria.Empleados[index] = empleadoActualizado;
-            return NoContent(); //204
+            var empleadoExistente = await _repositorio.ObtenerPorIdAsync(id);
+            if(empleadoExistente == null)
+            {
+                return NotFound();
+            }
+
+            await _repositorio.ActualizarAsync(empleadoActualizado);
+            return NoContent();
         }
 
         [HttpDelete("{id:guid}")]//5.Eliminar empleado
-        public IActionResult EliminarEmpleado (Guid id)
+        public async Task<IActionResult> EliminarEmpleado (Guid id)
         {
-            var empleado = DatosMemoria.Empleados.FirstOrDefault(e => e.Id == id);
-            if (empleado == null) return NotFound();
-
-            if (DatosMemoria.Facturas.Any(f => f.EmpleadoId == empleado.Id))
+            var empleado = await _repositorio.ObtenerPorIdAsync (id);
+            if(empleado == null)
             {
-                return BadRequest("No se puede eliminar la persona empleada porque tiene facturas asociadas");
+                return NotFound();
             }
 
-            DatosMemoria.Empleados.Remove(empleado);
-            return NoContent();//204
+            bool tieneFacturas = await _repositorio.TieneFacturasAsociadasAsync(id);
+            if (tieneFacturas)
+            {
+                return BadRequest("No se puede eliminar a la persona empleada porque tiene facturas asociadas...");
+            }
+
+            await _repositorio.EliminarAsync(id);
+            return NoContent();
         }
     }
 }

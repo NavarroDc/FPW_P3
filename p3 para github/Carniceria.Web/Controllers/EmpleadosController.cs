@@ -48,7 +48,7 @@ namespace Carniceria.Web.Controllers
         [HttpPost]
         public async Task <IActionResult> Create(Empleado nuevoEmpleado)
         {
-            ModelState.Clear();
+            if(!ModelState.IsValid)
 
             var empleadoHttp = _httpClientFactory.CreateClient("CarniceriaApi");
 
