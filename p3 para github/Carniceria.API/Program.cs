@@ -11,6 +11,7 @@ builder.Services.AddDbContext<CarniceriaDbContext>(options =>
     ));
 
 builder.Services.AddScoped<ClienteRepositorioEf>();
+builder.Services.AddScoped<EmpleadoRepositorioEf>();
 
 // Add services to the container.
 
@@ -23,6 +24,7 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Configure the HTTP request pipeline.
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
