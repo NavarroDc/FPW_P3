@@ -66,23 +66,23 @@
 
     <!-- Controles de selección de turno -->
     <p>
-        <label>Turno:</label><br />
-        <input type="radio" asp-for="TurnoId" value="Mañana" id="turnoManana" /> <label for="turnoManana">Mañana</label><br />
-        <input type="radio" asp-for="TurnoId" value="Tarde" id="turnoTarde" /> <label for="turnoTarde">Tarde</label><br />
-        <input type="radio" asp-for="TurnoId" value="Mixto" id="turnoMixto" /> <label for="turnoMixto">Mixto</label><br />
+        <label asp-for="TurnoId"></label><br />
+        <input type="radio" asp-for="TurnoId" value="1" /> Mañana
+        <input type="radio" asp-for="TurnoId" value="2" /> Tarde
+        <input type="radio" asp-for="TurnoId" value="3" /> Mixto
         <span asp-validation-for="TurnoId" style="color: red;"></span>
     </p>
 
     <p>
         <label asp-for="AreaTrabajoId"></label><br />
-        <select asp-for="AreaTrabajoId" id="areaTrabajo">
+        <select asp-for="AreaTrabajoId">
             <option value="">-- Seleccione un área --</option>
-            <option value="Administración">Administración</option>
-            <option value="Ventas y Caja">Ventas y Caja</option>
-            <option value="Corte y Preparación">Corte y Preparación</option>
-            <option value="Bodega e Inventario">Bodega e Inventario</option>
-            <option value="Distribución">Distribución</option>
-            <option value="Limpieza">Limpieza</option>
+            <option value="1">Administración</option>
+            <option value="2">Ventas y Caja</option>
+            <option value="3">Corte y Preparación</option>
+            <option value="4">Bodega e Inventario</option>
+            <option value="5">Distribución</option>
+            <option value="6">Limpieza</option>
         </select>
         <span asp-validation-for="AreaTrabajoId" style="color: red;"></span>
     </p>
@@ -90,8 +90,21 @@
     <!-- La lista carga el valor actual por defecto -->
     <p>
         <label asp-for="PuestoId"></label><br />
-        <select asp-for="PuestoId" id="puesto">
-            <option value="@Model.PuestoId">@Model.PuestoId</option>
+        <select asp-for="PuestoId">
+            <option value="">-- Seleccione un puesto --</option>
+            <option value="1">Administrador</option>
+            <option value="2">Asistente administrativo</option>
+            <option value="3">Cajero</option>
+            <option value="4">Vendedor</option>
+            <option value="5">Servicio al cliente</option>
+            <option value="6">Carnicero</option>
+            <option value="7">Despostador</option>
+            <option value="8">Empacador</option>
+            <option value="9">Bodeguero</option>
+            <option value="10">Auxiliar de inventario</option>
+            <option value="11">Conductor</option>
+            <option value="12">Ayudante de distribución</option>
+            <option value="13">Personal de limpieza</option>
         </select>
         <span asp-validation-for="PuestoId" style="color: red;"></span>
     </p>
@@ -105,25 +118,62 @@
 
 <!-- Lógica para mantener consistencia en la selección de puestos al editar -->
 <script>
-    document.getElementById('areaTrabajo').addEventListener('change', function() {
-        var area = this.value;
-        var puestoSelect = document.getElementById('puesto');
+    const puestosPorArea = {
+        "1": [ // 1: Administración
+            { id: "1", nombre: "Administrador" },
+            { id: "2", nombre: "Asistente administrativo" }
+        ],
+        "2": [ // 2: Ventas y Caja
+            { id: "3", nombre: "Cajero" },
+            { id: "4", nombre: "Vendedor" },
+            { id: "5", nombre: "Servicio al cliente" }
+        ],
+        "3": [ // 3: Corte y Preparación
+            { id: "6", nombre: "Carnicero" },
+            { id: "7", nombre: "Despostador" },
+            { id: "8", nombre: "Empacador" }
+        ],
+        "4": [ // 4: Bodega e Inventario
+            { id: "9", nombre: "Bodeguero" },
+            { id: "10", nombre: "Auxiliar de inventario" }
+        ],
+        "5": [ // 5: Distribución
+            { id: "11", nombre: "Conductor" },
+            { id: "12", nombre: "Ayudante de distribución" }
+        ],
+        "6": [ // 6: Limpieza
+            { id: "13", nombre: "Personal de limpieza" }
+        ]
+    };
 
-        puestoSelect.innerHTML = '<option value="">-- Seleccione un puesto --</option>';
-        var opciones = [];
+    document.addEventListener("DOMContentLoaded", function () {
+        const areaSelect = document.getElementById("AreaTrabajoId");
+        const puestoSelect = document.getElementById("PuestoId");
 
-        if (area === 'Administración') opciones = ['Administrador', 'Asistente administrativo'];
-        else if (area === 'Ventas y Caja') opciones = ['Cajero', 'Vendedor', 'Servicio al cliente'];
-        else if (area === 'Corte y Preparación') opciones = ['Carnicero', 'Despostador', 'Empacador'];
-        else if (area === 'Bodega e Inventario') opciones = ['Bodeguero', 'Auxiliar de inventario'];
-        else if (area === 'Distribución') opciones = ['Conductor', 'Ayudante de distribución'];
-        else if (area === 'Limpieza') opciones = ['Personal de limpieza'];
+        if (!areaSelect || !puestoSelect) return;
 
-        opciones.forEach(function(puesto) {
-            var opt = document.createElement('option');
-            opt.value = puesto;
-            opt.text = puesto;
-            puestoSelect.appendChild(opt);
-        });
-    });
+        function actualizarPuestos() {
+            const areaId = areaSelect.value;
+            const puestoSeleccionadoPrevio = puestoSelect.value; // Guardar selección actual en edición
+
+            // Limpiar opciones de puestos
+            puestoSelect.innerHTML = '<option value="">-- Seleccione un puesto --</option>';
+
+            if (areaId && puestosPorArea[areaId]) {
+                puestosPorArea[areaId].forEach(function (puesto) {
+                    const option = document.createElement("option");
+                    option.value = puesto.id; // Asigna el ID numérico que SQL exige
+                    option.textContent = puesto.nombre;
+
+                    if (puesto.id === puestoSeleccionadoPrevio) {
+                        option.selected = true;
+                    }
+
+                    puestoSelect.appendChild(option);
+                });
+            }
+        }
+
+        // Ejecutar cuando el usuario cambia el área de trabajo
+        areaSelect.addEventListener("change", actualizarPuestos);
 </script>
