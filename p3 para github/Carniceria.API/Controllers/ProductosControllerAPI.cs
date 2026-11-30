@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Carniceria.Models;
+﻿using Carniceria.AccesoDatos;
 using Carniceria.API.Datos;
+using Carniceria.Models;
+using Microsoft.AspNetCore.Mvc;
 
 
 namespace Carniceria.API.Controllers
@@ -9,91 +10,112 @@ namespace Carniceria.API.Controllers
     [ApiController]
     public class ProductosControllerAPI : ControllerBase
     {
+        private readonly ProductoRepositorioEf _productoRepositorio;
+        private readonly ProveedorRepositorioEf _proveedorRepositorio;
+
+        public ProductosControllerAPI(
+            ProductoRepositorioEf productoRepositorio,
+            ProveedorRepositorioEf proveedorRepositorio)
+        {
+            _productoRepositorio = productoRepositorio;
+            _proveedorRepositorio = proveedorRepositorio;
+        }
+
         [HttpGet]//1. Consultar productos
-        public ActionResult<IEnumerable<Producto>> GetProductos()
+        public async Task<IActionResult>GetProductos()
         {
-            return Ok(DatosMemoria.Productos);
+            var productos = await _productoRepositorio.ObtenerTodosAsync();
+            return Ok(productos);
         }
 
-        [HttpGet("buscar/{termino}")]//2. Buscar producto por código o nombre
-        public ActionResult<IEnumerable<Producto>> BuscarProducto(string termino)
+        [HttpGet("{id:guid}", Name = "GetProductoPorId")]//2. Buscar producto por guid
+        public async Task<IActionResult>BuscarProducto(Guid id)
         {
-            var productosEncontrados = DatosMemoria.Productos
-                .Where(p => p.Codigo == termino || p.Nombre.Contains(
-                    termino, StringComparison.OrdinalIgnoreCase)).ToList();
-
-            if (!productosEncontrados.Any())
+            var producto = await _productoRepositorio.ObtenerPorIdAsync(id);
+            if(producto == null)
             {
-                return NotFound();
+                return NotFound("Producto no encontrado...");
             }
-            return Ok(productosEncontrados);
+            return Ok(producto);
         }
 
-        [HttpGet("{id:guid}")]//2. Buscar por Guid
-        public ActionResult<Producto> GetProductoPorId(Guid id)
+        [HttpGet("buscar/{codigo}")]//2. Buscar producto por código
+        public async Task<IActionResult>GetProductoPorId(string codigo)
         {
-            var producto = DatosMemoria.Productos.FirstOrDefault(p => p.Id == id);
-            if (producto == null) return NotFound();
+            var termino = codigo.Trim();
+            var producto = await _productoRepositorio.ObtenerPorCodigoONombreAsync(termino);
+            if(producto == null)
+            {
+                return NotFound("No existe un producto registrado con ese código...");
+            }
             return Ok(producto);
         }
 
         [HttpPost]//3. Registrar producto
-        public ActionResult<Producto> RegistrarProducto(Producto productoNuevo)
+        public async Task<IActionResult>RegistrarProducto([FromBody] Producto productoNuevo)
         {
-            //Validar que no se asocie a un proveedor que no exista
-            bool existeProveedor = DatosMemoria.Proveedores.Any(p => p.Id == productoNuevo.ProveedorPrincipalId);
-            if (!existeProveedor)
+           var proveedorExiste = await _proveedorRepositorio.ObtenerPorIdAsync(productoNuevo.ProveedorPrincipalId);
+            if (proveedorExiste == null)
             {
                 return BadRequest("El proveedor seleccionado no existe...");
             }
-            //Validar que no se repita el código del producto
-            bool existeCodigo = DatosMemoria.Productos.Any(p => p.Codigo == productoNuevo.Codigo);
-            if (existeCodigo)
+
+            // Validar que no se repita el código del producto
+            if (await _productoRepositorio.ExisteCodigoAsync(productoNuevo.Codigo))
             {
                 return BadRequest("Ya existe un producto registrado con ese código...");
             }
-            productoNuevo.Id = Guid.NewGuid();
-            DatosMemoria.Productos.Add(productoNuevo);
 
-            return CreatedAtAction(nameof(GetProductoPorId), new { id = productoNuevo.Id }, productoNuevo);
+            if (productoNuevo.Id == Guid.Empty)
+            {
+                productoNuevo.Id = Guid.NewGuid();
+            }
+
+            await _productoRepositorio.AgregarAsync(productoNuevo);
+            return CreatedAtRoute("GetProductoPorId", new { id = productoNuevo.Id }, productoNuevo); 
         }
 
         [HttpPut("{id:guid}")]//4. Actualizar producto
-        public IActionResult ActualizarProducto(Guid id, Producto productoActualizado)
+        public async Task<IActionResult> ActualizarProducto(Guid id, [FromBody]Producto productoActualizado)
         {
-            if (id != productoActualizado.Id) return BadRequest("Los IDs no coinciden");
+            if (id != productoActualizado.Id)
+            {
+                return BadRequest("Los IDs no coinciden.");
+            }
 
-            //Validar que el proveedor existe
-            bool existeProveedor = DatosMemoria.Proveedores.Any(p => p.Id == productoActualizado.ProveedorPrincipalId);
-            if (!existeProveedor)
+            // Validar que el proveedor exista
+            var proveedorExiste = await _proveedorRepositorio.ObtenerPorIdAsync(productoActualizado.ProveedorPrincipalId);
+            if (proveedorExiste == null)
             {
                 return BadRequest("El proveedor seleccionado no existe...");
             }
-            //Validar que el nuevo código no lo tenga otro producto
-            bool existeOtroCodigo = DatosMemoria.Productos.Any(p => p.Codigo == productoActualizado.Codigo && p.Id != id);
-            if (existeOtroCodigo)
-            {
-                return BadRequest("Ya existe otro producto con el código ingresado");
-            }
-            var index = DatosMemoria.Productos.FindIndex(p => p.Id == id);
-            if (index == -1) return NotFound();
 
-            DatosMemoria.Productos[index] = productoActualizado;
+            // Validar que el nuevo código no le pertenezca a otro producto
+            if (await _productoRepositorio.ExisteCodigoAsync(productoActualizado.Codigo, id))
+            {
+                return BadRequest("Ya existe otro producto con el código ingresado.");
+            }
+
+            var existe = await _productoRepositorio.ObtenerPorIdAsync(id);
+            if (existe == null)
+            {
+                return NotFound("El producto a actualizar no existe.");
+            }
+
+            await _productoRepositorio.ActualizarAsync(productoActualizado);
             return NoContent();
         }
 
         [HttpDelete("{id:guid}")]//5. Eliminar producto
-        public IActionResult EliminarProducto(Guid id)
+        public async Task<IActionResult> EliminarProducto(Guid id)
         {
-            var producto = DatosMemoria.Productos.FirstOrDefault(p => p.Id == id);
-            if (producto == null) return NotFound();
-
-            if (DatosMemoria.Facturas.Any(f => f.Detalles.Any(d => d.ProductoId == producto.Id)))
+            var producto = await _productoRepositorio.ObtenerPorIdAsync(id);
+            if (producto == null)
             {
-                return BadRequest("No se puede eliminar el producto porque es parte del detalle de una factura");
+                return NotFound("El producto a eliminar no existe.");
             }
 
-            DatosMemoria.Productos.Remove(producto);
+            await _productoRepositorio.EliminarAsync(id);
             return NoContent();
         }
     }

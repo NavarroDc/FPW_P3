@@ -42,27 +42,27 @@
         <label asp-for="CategoriaId"></label><br />
         <select asp-for="CategoriaId">
             <option value="">-- Seleccione una categoría --</option>
-            <option value="Carne de Res">Carne de Res</option>
-            <option value="Carne de Cerdo">Carne de Cerdo</option>
-            <option value="Pollo">Pollo</option>
-            <option value="Embutidos">Embutidos</option>
-            <option value="Productos Procesados">Productos Procesados</option>
-            <option value="Congelados">Congelados</option>
-            <option value="Otros">Otros</option>
+            <option value="1">Carne de Res</option>
+            <option value="2">Carne de Cerdo</option>
+            <option value="3">Pollo</option>
+            <option value="4">Embutidos</option>
+            <option value="5">Productos Procesados</option>
+            <option value="6">Congelados</option>
+            <option value="7">Otros</option>
         </select>
         <span asp-validation-for="CategoriaId" style="color: red;"></span>
     </p>
 
     <!-- Lista desplegable estática para la asignación de unidad de medida -->
     <p>
-        <label asp-for="UnidadMedidaId"></label><br />
+        label asp-for="UnidadMedidaId"></label><br />
         <select asp-for="UnidadMedidaId">
-            <option value="">-- Seleccione unidad --</option>
-            <option value="Kilogramo">Kilogramo</option>
-            <option value="Libra">Libra</option>
-            <option value="Unidad">Unidad</option>
-            <option value="Paquete">Paquete</option>
-            <option value="Bandeja">Bandeja</option>
+            <option value="">-- Seleccione la unidad de medida --</option>
+            <option value="1">Kilogramo</option>
+            <option value="2">Libra</option>
+            <option value="3">Unidad</option>
+            <option value="4">Paquete</option>
+            <option value="5">Bandeja</option>
         </select>
         <span asp-validation-for="UnidadMedidaId" style="color: red;"></span>
     </p>

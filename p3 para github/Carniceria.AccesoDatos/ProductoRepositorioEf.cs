@@ -56,6 +56,21 @@ namespace Carniceria.AccesoDatos
                 .AnyAsync(p => p.Nombre == nombreLimpio);
         }
 
+        // Validar si ya existe un producto con el mismo código
+        public async Task<bool> ExisteCodigoAsync(string codigo, Guid? ignorarId = null)
+        {
+            var termino = codigo.Trim();
+            if (ignorarId.HasValue)
+            {
+                return await _context.Productos
+                    .AsNoTracking()
+                    .AnyAsync(p => p.Codigo == termino && p.Id != ignorarId.Value);
+            }
+            return await _context.Productos
+                .AsNoTracking()
+                .AnyAsync(p => p.Codigo == termino);
+        }
+
         // 5. Registrar nuevo producto 
         public async Task AgregarAsync(Producto producto)
         {
