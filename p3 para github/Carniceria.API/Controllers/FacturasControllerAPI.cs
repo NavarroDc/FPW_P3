@@ -76,7 +76,7 @@ namespace Carniceria.API.Controllers
                 return BadRequest("La factura debe contener como mínimo una línea de detalle");
             }
 
-            // Recorrer cada línea para validar inventario y asignar precios 
+            int nroLinea = 1;
             foreach (var detalle in nuevaFactura.Detalles)
             {
                 var productoDb = await _context.Productos.FindAsync(detalle.ProductoId);
@@ -95,16 +95,29 @@ namespace Carniceria.API.Controllers
                     detalle.IdentificadorDetalle = Guid.NewGuid();
                 }
 
+               
+                detalle.OrdenLinea = nroLinea++;
+
                 detalle.PrecioUnitario = productoDb.PrecioPorUnidadMedida;
                 detalle.UnidadMedidaId = productoDb.UnidadMedidaId;
+
+                // Calcular subtotal de la línea
+                detalle.SubtotalLinea = detalle.Cantidad * detalle.PrecioUnitario;
             }
 
-            // Datos automáticos de la factura
+            // Datos automáticos 
             nuevaFactura.Id = Guid.NewGuid();
             var totalFacturas = await _context.Facturas.CountAsync();
             nuevaFactura.NumeroFactura = $"FAC-{(totalFacturas + 1).ToString("D4")}";
             nuevaFactura.FechaHoraEmision = DateTime.Now;
-            nuevaFactura.EstadoId = "Pendiente";
+            nuevaFactura.EstadoId = 1; // 1 = Pendiente
+
+            // 2. Calcular totales de la factura
+            nuevaFactura.Subtotal = nuevaFactura.Detalles.Sum(d => d.SubtotalLinea);
+            nuevaFactura.MontoDescuento = (nuevaFactura.Subtotal * nuevaFactura.PorcentajeDescuento) / 100m;
+            nuevaFactura.BaseGravable = nuevaFactura.Subtotal - nuevaFactura.MontoDescuento;
+            nuevaFactura.Iva = nuevaFactura.BaseGravable * 0.13m;
+            nuevaFactura.Total = nuevaFactura.BaseGravable + nuevaFactura.Iva;
 
             await _context.Facturas.AddAsync(nuevaFactura);
             await _context.SaveChangesAsync();
@@ -124,13 +137,13 @@ namespace Carniceria.API.Controllers
 
             if (facturaOriginal == null) return NotFound();
 
-            if (facturaOriginal.EstadoId == "Anulada")
+            if (facturaOriginal.EstadoId == 3) // 3 = Anulada
             {
                 return BadRequest("Una factura en estado Anulada no puede ser modificada");
             }
 
             // Inventario
-            if (facturaOriginal.EstadoId == "Pendiente" && facturaActualizada.EstadoId == "Pagada")
+            if (facturaOriginal.EstadoId == 1 && facturaActualizada.EstadoId == 2)
             {
                 foreach (var detalle in facturaActualizada.Detalles)
                 {
@@ -138,22 +151,20 @@ namespace Carniceria.API.Controllers
                     if (producto != null) producto.ExistenciaActual -= detalle.Cantidad;
                 }
             }
-            else if (facturaOriginal.EstadoId == "Pagada" && facturaActualizada.EstadoId == "Pagada")
+            else if (facturaOriginal.EstadoId == 2 && facturaActualizada.EstadoId == 2)
             {
-                // Cantidades originales
                 foreach (var detOriginal in facturaOriginal.Detalles)
                 {
                     var prod = await _context.Productos.FindAsync(detOriginal.ProductoId);
                     if (prod != null) prod.ExistenciaActual += detOriginal.Cantidad;
                 }
-                // Descontar nuevas cantidades
                 foreach (var detNuevo in facturaActualizada.Detalles)
                 {
                     var prod = await _context.Productos.FindAsync(detNuevo.ProductoId);
                     if (prod != null) prod.ExistenciaActual -= detNuevo.Cantidad;
                 }
             }
-            else if (facturaOriginal.EstadoId == "Pagada" && facturaActualizada.EstadoId == "Anulada")
+            else if (facturaOriginal.EstadoId == 2 && facturaActualizada.EstadoId == 3)
             {
                 foreach (var detalle in facturaOriginal.Detalles)
                 {
@@ -162,9 +173,10 @@ namespace Carniceria.API.Controllers
                 }
             }
 
-            // Actualizar campos permitidos
             facturaOriginal.ClienteId = facturaActualizada.ClienteId;
             facturaOriginal.EmpleadoId = facturaActualizada.EmpleadoId;
+            facturaOriginal.MetodoPagoId = facturaActualizada.MetodoPagoId;
+            facturaOriginal.PorcentajeDescuento = facturaActualizada.PorcentajeDescuento;
             facturaOriginal.EstadoId = facturaActualizada.EstadoId;
 
             await _context.SaveChangesAsync();
@@ -181,7 +193,7 @@ namespace Carniceria.API.Controllers
 
             if (factura == null) return NotFound();
 
-            if (factura.EstadoId != "Pendiente")
+            if (factura.EstadoId != 1) // 1 = Pendiente
             {
                 return BadRequest("Únicamente las facturas en estado Pendiente pueden ser eliminadas físicamente. Las demás deben ser Anuladas");
             }
@@ -201,12 +213,12 @@ namespace Carniceria.API.Controllers
 
             if (factura == null) return NotFound();
 
-            if (factura.EstadoId == "Anulada")
+            if (factura.EstadoId == 3) // 3 = Anulada
             {
                 return BadRequest("La factura ya se encuentra anulada.");
             }
 
-            if (factura.EstadoId == "Pagada")
+            if (factura.EstadoId == 2) // 2 = Pagada
             {
                 foreach (var detalle in factura.Detalles)
                 {
@@ -215,7 +227,7 @@ namespace Carniceria.API.Controllers
                 }
             }
 
-            factura.EstadoId = "Anulada";
+            factura.EstadoId = 3; // 3 = Anulada
             await _context.SaveChangesAsync();
             return NoContent();
         }

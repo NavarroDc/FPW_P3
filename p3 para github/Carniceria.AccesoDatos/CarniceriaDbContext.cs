@@ -17,7 +17,7 @@ namespace Carniceria.AccesoDatos
         public DbSet<Proveedor> Proveedores { get; set; }
         public DbSet<Producto> Productos { get; set; }
         public DbSet<Factura> Facturas { get; set; }
-        public DbSet<DetalleFactura> DetallesFaturas { get; set; }
+        public DbSet<DetalleFactura> DetallesFatura { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -28,7 +28,10 @@ namespace Carniceria.AccesoDatos
             modelBuilder.Entity<Proveedor>().ToTable("Proveedores");
             modelBuilder.Entity<Producto>().ToTable("Productos");
             modelBuilder.Entity<Factura>().ToTable("Facturas");
-            modelBuilder.Entity<DetalleFactura>().ToTable("DetalleFacturas");
+            modelBuilder.Entity<DetalleFactura>().ToTable("DetallesFactura");
+            modelBuilder.Entity<DetalleFactura>()
+                .Property(d => d.IdentificadorDetalle)
+                .HasColumnName("Id");
         }
     }
 }

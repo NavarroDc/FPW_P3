@@ -84,7 +84,7 @@ namespace Carniceria.API.Datos
                 EmpleadoId = _idEmpleadoPorDefecto,
                 MetodoPagoId = 1,
                 PorcentajeDescuento = 0,
-                EstadoId = "Pendiente",
+                EstadoId = 1,
                 Detalles = new List<DetalleFactura>
                 {
                     new DetalleFactura

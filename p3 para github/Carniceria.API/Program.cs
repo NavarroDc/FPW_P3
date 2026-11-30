@@ -14,6 +14,7 @@ builder.Services.AddScoped<ClienteRepositorioEf>();
 builder.Services.AddScoped<EmpleadoRepositorioEf>();
 builder.Services.AddScoped<ProveedorRepositorioEf>();
 builder.Services.AddScoped<ProductoRepositorioEf>();
+builder.Services.AddScoped<FacturaRepositorioEf>();
 
 // Add services to the container.
 

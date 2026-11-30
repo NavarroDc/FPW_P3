@@ -36,19 +36,15 @@ namespace Carniceria.Models
 
         [Required(ErrorMessage = "Debe seleccionar el estado de la factura...")]
         [Display(Name = "Estado")]
-        public string EstadoId { get; set; } = "Pendiente"; // Valor por defecto
+        public byte EstadoId { get; set; } = 1; // Valor por defecto
 
         public List<DetalleFactura> Detalles { get; set; } = new List<DetalleFactura>();
 
         // Cálculos automáticos
-        public decimal Subtotal => Detalles.Sum(d => d.SubtotalLinea);
-
-        public decimal MontoDescuento => (Subtotal * PorcentajeDescuento) / 100;
-
-        public decimal BaseGravable => Subtotal - MontoDescuento;
-
-        public decimal Iva => BaseGravable * 0.13m; // IVA del 13%
-
-        public decimal Total => BaseGravable + Iva;
+        public decimal Subtotal { get; set; }
+        public decimal MontoDescuento { get; set; }
+        public decimal BaseGravable { get; set; }
+        public decimal Iva { get; set; }
+        public decimal Total { get; set; }
     }
 }

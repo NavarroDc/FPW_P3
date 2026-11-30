@@ -22,8 +22,10 @@ namespace Carniceria.Models
         public decimal PrecioUnitario { get; set; }
 
         // Cálculo automático
-        public decimal SubtotalLinea => Cantidad * PrecioUnitario;
+        public decimal SubtotalLinea {  get; set; }
 
         public Producto? ProductoAsociado { get; set; }
+
+        public int OrdenLinea { get; set; }
     }
 }
