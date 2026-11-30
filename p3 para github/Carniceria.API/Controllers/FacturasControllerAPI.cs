@@ -1,6 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Carniceria.Models;
-using Carniceria.API.Datos;
+using Carniceria.AccesoDatos;
 
 namespace Carniceria.API.Controllers
 {
@@ -8,167 +13,192 @@ namespace Carniceria.API.Controllers
     [ApiController]
     public class FacturasControllerAPI : ControllerBase
     {
-        // 1. Consultar todas las facturas
-        [HttpGet]
-        public ActionResult<IEnumerable<Factura>> GetFacturas()
+        private readonly CarniceriaDbContext _context;
+
+        public FacturasControllerAPI(CarniceriaDbContext context)
         {
-            return Ok(DatosMemoria.Facturas);
+            _context = context;
         }
 
-        //Buscar factura mediante ID interno
-        [HttpGet("{id:guid}")]
-        public ActionResult<Factura> GetFacturaPorId(Guid id)
+        // 1. Consultar todas las facturas
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Factura>>> GetFacturas()
         {
-            var factura = DatosMemoria.Facturas.FirstOrDefault(f => f.Id == id);
+            var facturas = await _context.Facturas
+                .AsNoTracking()
+                .Include(f => f.Detalles)
+                .ToListAsync();
+
+            return Ok(facturas);
+        }
+
+        // Buscar factura mediante ID interno
+        [HttpGet("{id:guid}")]
+        public async Task<ActionResult<Factura>> GetFacturaPorId(Guid id)
+        {
+            var factura = await _context.Facturas
+                .AsNoTracking()
+                .Include(f => f.Detalles)
+                .FirstOrDefaultAsync(f => f.Id == id);
+
             if (factura == null) return NotFound();
             return Ok(factura);
         }
 
         // 2. Buscar factura por Número de Factura o Identificación del Cliente
         [HttpGet("buscar/{termino}")]
-        public ActionResult<IEnumerable<Factura>> BuscarFactura(string termino)
+        public async Task<ActionResult<IEnumerable<Factura>>> BuscarFactura(string termino)
         {
-            // Se buscan coincidencias por num de factura o identificación del cliente
-            var facturasEncontradas = DatosMemoria.Facturas.Where(f =>
-                f.NumeroFactura.Equals(termino, StringComparison.OrdinalIgnoreCase) ||
-                DatosMemoria.Clientes.Any(c => c.Id == f.ClienteId && c.Identificacion == termino)
-            ).ToList();
+            if (string.IsNullOrWhiteSpace(termino))
+            {
+                return BadRequest("Debe ingresar un término de búsqueda.");
+            }
+
+            var terminoLimpio = termino.Trim().ToLower();
+
+            var facturasEncontradas = await _context.Facturas
+                .AsNoTracking()
+                .Include(f => f.Detalles)
+                .Where(f => f.NumeroFactura.ToLower().Contains(terminoLimpio) ||
+                            _context.Clientes.Any(c => c.Id == f.ClienteId && c.Identificacion.ToLower().Contains(terminoLimpio)))
+                .ToListAsync();
 
             if (!facturasEncontradas.Any()) return NotFound();
-
             return Ok(facturasEncontradas);
         }
 
-        // 3. Registrar nueva factura---------------------------------------
+        // 3. Registrar nueva factura
         [HttpPost]
-        public ActionResult<Factura> RegistrarFactura(Factura nuevaFactura)
+        public async Task<ActionResult<Factura>> RegistrarFactura([FromBody] Factura nuevaFactura)
         {
-            // Validar que venga al menos una línea de detalle
             if (nuevaFactura.Detalles == null || !nuevaFactura.Detalles.Any())
             {
                 return BadRequest("La factura debe contener como mínimo una línea de detalle");
             }
 
-            // Recorrer cada línea para validar inventario y asignar precios oficiales
+            // Recorrer cada línea para validar inventario y asignar precios 
             foreach (var detalle in nuevaFactura.Detalles)
             {
-                var productoDb = DatosMemoria.Productos.FirstOrDefault(p => p.Id == detalle.ProductoId);
+                var productoDb = await _context.Productos.FindAsync(detalle.ProductoId);
                 if (productoDb == null)
                 {
                     return BadRequest("Uno de los productos seleccionados no existe en el inventario");
                 }
 
-                // No permitir registrar cantidad superior a la existencia
                 if (detalle.Cantidad > productoDb.ExistenciaActual)
                 {
                     return BadRequest($"La cantidad solicitada para '{productoDb.Nombre}' supera la existencia actual ({productoDb.ExistenciaActual} disponibles).");
                 }
 
-                // Datos automáticos de la línea para evitar manipulación manual
-                detalle.IdentificadorDetalle = Guid.NewGuid();
+                if (detalle.IdentificadorDetalle == Guid.Empty)
+                {
+                    detalle.IdentificadorDetalle = Guid.NewGuid();
+                }
+
                 detalle.PrecioUnitario = productoDb.PrecioPorUnidadMedida;
                 detalle.UnidadMedidaId = productoDb.UnidadMedidaId;
             }
 
-            // Genera datos automáticos 
+            // Datos automáticos de la factura
             nuevaFactura.Id = Guid.NewGuid();
-            // Genera un consecutivo automático
-            nuevaFactura.NumeroFactura = $"FAC-{(DatosMemoria.Facturas.Count + 1).ToString("D4")}";
+            var totalFacturas = await _context.Facturas.CountAsync();
+            nuevaFactura.NumeroFactura = $"FAC-{(totalFacturas + 1).ToString("D4")}";
             nuevaFactura.FechaHoraEmision = DateTime.Now;
             nuevaFactura.EstadoId = "Pendiente";
 
-            // Guardar en la memoria
-            DatosMemoria.Facturas.Add(nuevaFactura);
+            await _context.Facturas.AddAsync(nuevaFactura);
+            await _context.SaveChangesAsync();
 
             return CreatedAtAction(nameof(GetFacturaPorId), new { id = nuevaFactura.Id }, nuevaFactura);
         }
 
-        // 4. Actualizar factura (y manejo de inventario)----------------------------------------
+        // 4. Actualizar factura 
         [HttpPut("{id:guid}")]
-        public IActionResult ActualizarFactura(Guid id, Factura facturaActualizada)
+        public async Task<IActionResult> ActualizarFactura(Guid id, [FromBody] Factura facturaActualizada)
         {
             if (id != facturaActualizada.Id) return BadRequest("Los IDs de la factura no coinciden");
 
-            var index = DatosMemoria.Facturas.FindIndex(f => f.Id == id);
-            if (index == -1) return NotFound();
+            var facturaOriginal = await _context.Facturas
+                .Include(f => f.Detalles)
+                .FirstOrDefaultAsync(f => f.Id == id);
 
-            var facturaOriginal = DatosMemoria.Facturas[index];
+            if (facturaOriginal == null) return NotFound();
 
-            // Una factura anulada no se puede modificar
             if (facturaOriginal.EstadoId == "Anulada")
             {
                 return BadRequest("Una factura en estado Anulada no puede ser modificada");
             }
 
-            // --- LÓGICA DE INVENTARIO SEGÚN ESTADOS ---
-
-            // Caso A: Se paga la factura por primera vez
+            // Inventario
             if (facturaOriginal.EstadoId == "Pendiente" && facturaActualizada.EstadoId == "Pagada")
             {
                 foreach (var detalle in facturaActualizada.Detalles)
                 {
-                    var producto = DatosMemoria.Productos.FirstOrDefault(p => p.Id == detalle.ProductoId);
-                    if (producto != null) producto.ExistenciaActual -= detalle.Cantidad; // Se descuenta del stock
+                    var producto = await _context.Productos.FindAsync(detalle.ProductoId);
+                    if (producto != null) producto.ExistenciaActual -= detalle.Cantidad;
                 }
             }
-            // Caso B: Se edita una factura que ya estaba pagada
             else if (facturaOriginal.EstadoId == "Pagada" && facturaActualizada.EstadoId == "Pagada")
             {
-                // 1. Se reintegran las cantidades originales al inventario
+                // Cantidades originales
                 foreach (var detOriginal in facturaOriginal.Detalles)
                 {
-                    var prod = DatosMemoria.Productos.FirstOrDefault(p => p.Id == detOriginal.ProductoId);
+                    var prod = await _context.Productos.FindAsync(detOriginal.ProductoId);
                     if (prod != null) prod.ExistenciaActual += detOriginal.Cantidad;
                 }
-
-                // 2. Se descuentan las nuevas cantidades
+                // Descontar nuevas cantidades
                 foreach (var detNuevo in facturaActualizada.Detalles)
                 {
-                    var prod = DatosMemoria.Productos.FirstOrDefault(p => p.Id == detNuevo.ProductoId);
+                    var prod = await _context.Productos.FindAsync(detNuevo.ProductoId);
                     if (prod != null) prod.ExistenciaActual -= detNuevo.Cantidad;
                 }
             }
-            // Caso C: Se anula una factura que ya estaba pagada
             else if (facturaOriginal.EstadoId == "Pagada" && facturaActualizada.EstadoId == "Anulada")
             {
                 foreach (var detalle in facturaOriginal.Detalles)
                 {
-                    var producto = DatosMemoria.Productos.FirstOrDefault(p => p.Id == detalle.ProductoId);
-                    if (producto != null) producto.ExistenciaActual += detalle.Cantidad; // Se devuelve al stock
+                    var producto = await _context.Productos.FindAsync(detalle.ProductoId);
+                    if (producto != null) producto.ExistenciaActual += detalle.Cantidad;
                 }
             }
 
-            // Se protegen campos autogenerados para que no los alteren desde el cliente Web
-            facturaActualizada.NumeroFactura = facturaOriginal.NumeroFactura;
-            facturaActualizada.FechaHoraEmision = facturaOriginal.FechaHoraEmision;
+            // Actualizar campos permitidos
+            facturaOriginal.ClienteId = facturaActualizada.ClienteId;
+            facturaOriginal.EmpleadoId = facturaActualizada.EmpleadoId;
+            facturaOriginal.EstadoId = facturaActualizada.EstadoId;
 
-            // Actualiza la memoria
-            DatosMemoria.Facturas[index] = facturaActualizada;
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
         // 5. Eliminar factura físicamente
         [HttpDelete("{id:guid}")]
-        public IActionResult EliminarFactura(Guid id)
+        public async Task<IActionResult> EliminarFactura(Guid id)
         {
-            var factura = DatosMemoria.Facturas.FirstOrDefault(f => f.Id == id);
+            var factura = await _context.Facturas
+                .Include(f => f.Detalles)
+                .FirstOrDefaultAsync(f => f.Id == id);
+
             if (factura == null) return NotFound();
 
-            // Solo se pueden eliminar facturas en estado Pendiente
             if (factura.EstadoId != "Pendiente")
             {
                 return BadRequest("Únicamente las facturas en estado Pendiente pueden ser eliminadas físicamente. Las demás deben ser Anuladas");
             }
 
-            DatosMemoria.Facturas.Remove(factura);
+            _context.Facturas.Remove(factura);
+            await _context.SaveChangesAsync();
             return NoContent();
         }
 
-        //6. Anular factura
-        [HttpPut("anular/{id}")]
-        public IActionResult AnularFactura(Guid id)
+        // 6. Anular factura
+        [HttpPut("anular/{id:guid}")]
+        public async Task<IActionResult> AnularFactura(Guid id)
         {
-            var factura = DatosMemoria.Facturas.FirstOrDefault(f => f.Id == id);
+            var factura = await _context.Facturas
+                .Include(f => f.Detalles)
+                .FirstOrDefaultAsync(f => f.Id == id);
+
             if (factura == null) return NotFound();
 
             if (factura.EstadoId == "Anulada")
@@ -180,15 +210,13 @@ namespace Carniceria.API.Controllers
             {
                 foreach (var detalle in factura.Detalles)
                 {
-                    var producto = DatosMemoria.Productos.FirstOrDefault(p => p.Id == detalle.ProductoId);
-                    if (producto != null)
-                    {
-                        producto.ExistenciaActual += detalle.Cantidad;
-                    }
+                    var producto = await _context.Productos.FindAsync(detalle.ProductoId);
+                    if (producto != null) producto.ExistenciaActual += detalle.Cantidad;
                 }
             }
 
             factura.EstadoId = "Anulada";
+            await _context.SaveChangesAsync();
             return NoContent();
         }
     }
