@@ -231,5 +231,25 @@ namespace Carniceria.API.Controllers
             await _context.SaveChangesAsync();
             return NoContent();
         }
+
+        //Reporte de ventas semanales
+        [HttpGet("reporte-semanal")]
+        public async Task<ActionResult<IEnumerable<Factura>>> GetReporteSemanal()
+        {
+            var hoy = DateTime.Today;
+
+            // Calcula los días desde el lunes de la semana actual
+            int diasDesdeLunes = ((int)hoy.DayOfWeek - (int)DayOfWeek.Monday + 7) % 7;
+            var inicioSemana = hoy.AddDays(-diasDesdeLunes); // Lunes 00:00:00
+            var finSemana = inicioSemana.AddDays(7).AddTicks(-1); // Domingo 23:59:59
+
+            var reporte = await _context.Facturas
+                .AsNoTracking()
+                .Where(f => f.EstadoId == 2 && f.FechaHoraEmision >= inicioSemana && f.FechaHoraEmision <= finSemana)
+                .OrderByDescending(f => f.Total)
+                .ToListAsync();
+
+            return Ok(reporte);
+        }
     }
 }

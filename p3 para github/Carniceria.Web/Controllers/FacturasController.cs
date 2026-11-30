@@ -245,5 +245,30 @@ namespace Carniceria.Web.Controllers
             }
             return RedirectToAction("Index");
         }
+
+        //Reporte semanal de ventas
+        [HttpGet]
+        public async Task<IActionResult> ReporteSemanal()
+        {
+            var apiHttp = _httpClientFactory.CreateClient("CarniceriaApi");
+
+            try
+            {
+                var facturas = await apiHttp.GetFromJsonAsync<List<Factura>>("api/facturas/reporte-semanal") ?? new List<Factura>();
+                var clientes = await apiHttp.GetFromJsonAsync<List<Cliente>>("api/clientes") ?? new List<Cliente>();
+                var empleados = await apiHttp.GetFromJsonAsync<List<Empleado>>("api/empleados") ?? new List<Empleado>();
+
+                ViewBag.ListaClientes = clientes;
+                ViewBag.ListaEmpleados = empleados;
+
+                return View(facturas);
+            }
+            catch
+            {
+                ViewBag.ListaClientes = new List<Cliente>();
+                ViewBag.ListaEmpleados = new List<Empleado>();
+                return View(new List<Factura>());
+            }
+        }
     }
 }
