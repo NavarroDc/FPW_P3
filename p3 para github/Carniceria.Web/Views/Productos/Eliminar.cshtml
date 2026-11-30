@@ -36,9 +36,9 @@
     </dl>
 </div>
 
-<form action="/Productos/EliminarConfirmado" method="post" style="margin-top: 20px;">
-    <!-- Campo oculto que asegura el envío del ID correcto -->
-    <input type="hidden" name="id" value="@Model.Id" />
+<form asp-action="Eliminar" method="post" style="margin-top: 20px;">
+    
+    <input type="hidden" asp-for="Id" />
 
     <button type="submit" style="background-color: red; color: white; border: none; padding: 10px 20px; cursor: pointer;">
         Sí, Eliminar Producto

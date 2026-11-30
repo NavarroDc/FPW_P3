@@ -88,7 +88,7 @@ namespace Carniceria.Web.Controllers
 
                 // Se carga la lista de proveedores
                 var proveedores = await apiHttp.GetFromJsonAsync<List<Proveedor>>("api/proveedores") ?? new List<Proveedor>();
-                ViewBag.ListaProveedores = proveedores;
+                ViewBag.Proveedores = proveedores;
 
                 return View(producto);
             }
@@ -111,7 +111,7 @@ namespace Carniceria.Web.Controllers
             if (!ModelState.IsValid)
             {
                 var proveedores = await apiHttp.GetFromJsonAsync<List<Proveedor>>("api/proveedores") ?? new List<Proveedor>();
-                ViewBag.ListaProveedores = proveedores;
+                ViewBag.Proveedores = proveedores;
                 return View(productoActualizado);
             }
 
@@ -127,11 +127,11 @@ namespace Carniceria.Web.Controllers
             {
                 //En caso de que la API rechace el cambio
                 var mensajeError = await respuesta.Content.ReadAsStringAsync();
-                ModelState.AddModelError("CodigoProducto", mensajeError);
+                ModelState.AddModelError("Codigo", mensajeError);
 
                 //Recargar menú
                 var proveedores = await apiHttp.GetFromJsonAsync<List<Proveedor>>("api/proveedores") ?? new List<Proveedor>();
-                ViewBag.ListaProveedores = proveedores;
+                ViewBag.Proveedores = proveedores;
 
                 return View(productoActualizado);
             }
@@ -153,7 +153,7 @@ namespace Carniceria.Web.Controllers
         }
 
         //ELIMINAR PRODUCTO (POST)
-        [HttpPost]
+        [HttpPost, ActionName("Eliminar")]
         public async Task<IActionResult> EliminarConfirmado(Guid id) 
         {
             var apiHttp = _httpClientFactory.CreateClient("CarniceriaApi");
@@ -188,13 +188,13 @@ namespace Carniceria.Web.Controllers
             try
             {
                 // Consulta API
-                var respuesta = await apiHttp.GetAsync($"api/productos/buscar/{codigoProducto}");
+                var terminoLimpio = Uri.EscapeDataString(codigoProducto.Trim());
+                var respuesta = await apiHttp.GetAsync($"api/productos/buscar/{terminoLimpio}");
 
                 if (respuesta.IsSuccessStatusCode)
                 {
-                    // La API devuelve una lista por si hay varias coincidencias de nombre
-                    var productosEncontrados = await respuesta.Content.ReadFromJsonAsync<List<Producto>>();
-                    var producto = productosEncontrados?.FirstOrDefault();
+                    // Deserializar como un solo objeto Producto
+                    var producto = await respuesta.Content.ReadFromJsonAsync<Producto>();
                     return View(producto);
                 }
                 else if (respuesta.StatusCode == System.Net.HttpStatusCode.NotFound)

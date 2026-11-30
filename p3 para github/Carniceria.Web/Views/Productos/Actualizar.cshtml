@@ -7,19 +7,18 @@
 <h2>Actualizar Información del Producto</h2>
 <hr />
 
-<!-- Formulario para la modificación de datos del producto -->
 <form asp-action="Actualizar" method="post">
-
-    <!-- Campo oculto necesario para conservar el identificador del registro durante la actualización -->
+    <!-- Campo oculto del ID para la actualización -->
     <input type="hidden" asp-for="Id" />
 
+    <!-- Proveedor Principal -->
     <p>
         <label asp-for="ProveedorPrincipalId">Proveedor</label><br />
         <select asp-for="ProveedorPrincipalId">
             <option value="">-- Seleccione un proveedor --</option>
-            @if (ViewBag.ListaProveedores != null)
+            @if (ViewBag.Proveedores != null)
             {
-                foreach (var proveedor in ViewBag.ListaProveedores)
+                foreach (var proveedor in (List<Carniceria.Models.Proveedor>)ViewBag.Proveedores)
                 {
                     <option value="@proveedor.Id">@proveedor.RazonSocial (@proveedor.Identificacion)</option>
                 }
@@ -28,49 +27,51 @@
         <span asp-validation-for="ProveedorPrincipalId" style="color: red;"></span>
     </p>
 
+    <!-- Código -->
     <p>
         <label asp-for="Codigo"></label><br />
         <input asp-for="Codigo" />
         <span asp-validation-for="Codigo" style="color: red;"></span>
     </p>
 
+    <!-- Nombre -->
     <p>
         <label asp-for="Nombre"></label><br />
         <input asp-for="Nombre" />
         <span asp-validation-for="Nombre" style="color: red;"></span>
     </p>
 
-    <!-- Lista desplegable estática para la asignación de categoría -->
+    <!-- Categoría  -->
     <p>
         <label asp-for="CategoriaId"></label><br />
         <select asp-for="CategoriaId">
             <option value="">-- Seleccione una categoría --</option>
-            <option value="Carne de Res">Carne de Res</option>
-            <option value="Carne de Cerdo">Carne de Cerdo</option>
-            <option value="Pollo">Pollo</option>
-            <option value="Embutidos">Embutidos</option>
-            <option value="Productos Procesados">Productos Procesados</option>
-            <option value="Congelados">Congelados</option>
-            <option value="Otros">Otros</option>
+            <option value="1">Carne de Res</option>
+            <option value="2">Carne de Cerdo</option>
+            <option value="3">Pollo</option>
+            <option value="4">Embutidos</option>
+            <option value="5">Productos Procesados</option>
+            <option value="6">Congelados</option>
+            <option value="7">Otros</option>
         </select>
         <span asp-validation-for="CategoriaId" style="color: red;"></span>
     </p>
 
-    <!-- Lista desplegable estática para la asignación de unidad de medida -->
+    <!-- Unidad de medida  -->
     <p>
         <label asp-for="UnidadMedidaId"></label><br />
         <select asp-for="UnidadMedidaId">
-            <option value="">-- Seleccione unidad --</option>
-            <option value="Kilogramo">Kilogramo</option>
-            <option value="Libra">Libra</option>
-            <option value="Unidad">Unidad</option>
-            <option value="Paquete">Paquete</option>
-            <option value="Bandeja">Bandeja</option>
+            <option value="">-- Seleccione la unidad de medida --</option>
+            <option value="1">Kilogramo</option>
+            <option value="2">Libra</option>
+            <option value="3">Unidad</option>
+            <option value="4">Paquete</option>
+            <option value="5">Bandeja</option>
         </select>
         <span asp-validation-for="UnidadMedidaId" style="color: red;"></span>
     </p>
 
-    <!-- Implementación de step="0.01" para habilitar la entrada de valores decimales -->
+    <!-- Precios y Existencias -->
     <p>
         <label asp-for="PrecioPorUnidadMedida"></label><br />
         <input asp-for="PrecioPorUnidadMedida" type="number" step="0.01" />
@@ -89,10 +90,8 @@
         <span asp-validation-for="ExistenciaMinima" style="color: red;"></span>
     </p>
 
-    <!-- Controles de acción -->
     <p>
         <input type="submit" value="Actualizar Producto" /> |
         <a asp-action="Index">Volver al inventario</a>
     </p>
-
 </form>

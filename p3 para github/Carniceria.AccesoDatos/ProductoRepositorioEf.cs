@@ -35,10 +35,12 @@ namespace Carniceria.AccesoDatos
         // 3. Buscar producto por código o nombre 
         public async Task<Producto?> ObtenerPorCodigoONombreAsync(string busqueda)
         {
-            var termino = busqueda.Trim();
+            var termino = busqueda.Trim().ToLower();
+
             return await _context.Productos
                 .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Nombre == termino || p.Id.ToString() == termino);
+                .FirstOrDefaultAsync(p => p.Codigo.ToLower() == termino ||
+                                          p.Nombre.ToLower().Contains(termino));
         }
 
         // 4. Validar si ya existe un producto con el mismo nombre
